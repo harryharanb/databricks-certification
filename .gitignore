@@ -1,0 +1,10 @@
+# macOS
+.DS_Store
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Scratch / personal notes (uncomment if you keep local-only notes)
+# scratch/
