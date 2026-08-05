@@ -138,9 +138,26 @@
 `CSV · JSON · AVRO · DELTA · KAFKA · PARQUET · ORC · TEXT · UNITY_CATALOG · BINARYFILE · XML · SIMPLESCAN · ICEBERG`
 
 **Read (all of the above, plus):**
-`MYSQL · POSTGRESQL · SQLSERVER · REDSHIFT · SNOWFLAKE · SQLDW · DATABRICKS · BIGQUERY · ORACLE · SALESFORCE · TERADATA · WORKDAY_RAAS · MONGODB`
+`MYSQL · POSTGRESQL · SQLSERVER · REDSHIFT · SNOWFLAKE · SQLDW · DATABRICKS · BIGQUERY · ORACLE · SALESFORCE · SALESFORCE_DATA_CLOUD · TERADATA · WORKDAY_RAAS · MONGODB`
 
-> Pattern: **file formats and Kafka are read+write; external databases are read-only.**
+> Pattern: **file formats and Kafka are read+write; external databases are predominantly read.**
+
+### ⭐⭐ Yes — serverless CAN query external databases
+
+Those database names in the read list are real: **serverless is not cut off from MySQL, Postgres, Snowflake, and friends.** The limitation that governs this is:
+
+> "You **must use Unity Catalog** to connect to external data sources."
+
+⭐ That means the **driver and credentials must be UC-governed** — *not* that JDBC is unavailable. Two working paths on serverless:
+
+| Path | Detail |
+|---|---|
+| ⭐ **Bundled connectors** | PostgreSQL, SQL Server, MySQL/MariaDB, Snowflake, Redshift, BigQuery, Azure Synapse, HTTP — these are the names in the read list above. ⭐ **Writes on serverless** work for **PostgreSQL, SQL Server, MySQL, Snowflake, Redshift**. |
+| ⭐ **Unity Catalog JDBC connection** | `CREATE CONNECTION … TYPE JDBC` with the **driver JAR in a UC volume**, queried via `.option("databricks.connection", "<name>")`. **Explicitly supported on serverless.** |
+
+⚠️ **What genuinely doesn't work on serverless:** passing **`url` / `user` / `password` inline** as Spark options, and installing **custom third-party Spark JARs** (dedicated clusters only).
+
+> Full detail → [`../02-ingestion/08-jdbc-rest.md`](../02-ingestion/08-jdbc-rest.md)
 
 ---
 
@@ -162,3 +179,7 @@ Plus the numbers:
 - **Unity Catalog required**; **DBFS limited** → use **UC volumes / workspace files**
 - **ANSI SQL on by default**
 - Streaming: **`AvailableNow` ✓ / `ProcessingTime` ✗ / `Continuous` ✗**
+
+And one important **non**-limitation:
+
+- ⭐⭐ **Serverless CAN read (and often write) external databases** — via **bundled connectors** or a **UC JDBC connection**. "Must use Unity Catalog for external data sources" means **UC-governed credentials**, ⚠️ **not "no JDBC."** Only **inline `url`/`user`/`password`** is blocked.

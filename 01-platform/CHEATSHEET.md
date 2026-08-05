@@ -135,6 +135,7 @@ Hive SerDe · JARs in notebooks · Container Services
 - **Unity Catalog required** · **DBFS limited** → use **UC volumes / workspace files**
 - **ANSI SQL on by default**
 - **UDFs: no internet, 1 GB cap**
+- ⭐⭐ **But serverless CAN query external databases** — via **bundled connectors** (PostgreSQL, SQL Server, MySQL, Snowflake, Redshift, BigQuery, Synapse, HTTP) or a **UC JDBC connection**. ⚠️ Only **inline `url`/`user`/`password`** is blocked
 - Streaming: **`AvailableNow` ✓ · `Once` ✓(deprecated) · `ProcessingTime` ✗ · `Continuous` ✗**
 
 ---

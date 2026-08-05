@@ -113,7 +113,15 @@ Connection (UC object) → Ingestion Gateway (CLASSIC, continuous)
 
 ## JDBC / REST
 
-- Store credentials in **secrets**, not the URL
+- ⭐⭐ **Three ways to reach an external DB: bundled connectors · UC JDBC connection · raw inline JDBC**
+- ⭐⭐ **Serverless CAN query external databases** (bundled connectors or a **UC JDBC connection**). ⚠️ Only **inline `url`/`user`/`password`** is blocked — "must use UC for external data sources" = **UC-governed credentials**, not "no JDBC"
+- ⭐ Bundled: **PostgreSQL · SQL Server · MySQL/MariaDB · Snowflake · Redshift · BigQuery · Azure Synapse · HTTP**; **serverless writes** for **PostgreSQL, SQL Server, MySQL, Snowflake, Redshift**
+- ⭐ **UC JDBC connection**: `CREATE CONNECTION … TYPE JDBC`, **driver JAR in a UC volume**, query with **`.option("databricks.connection", …)`** or **`remote_query()`**
+- ⭐ Works on **serverless · standard/dedicated (DBR 17.3 LTS+) · SQL warehouses (Pro/serverless 2025.35+)**
+- ⭐ UC JDBC: **append/overwrite whole tables only, no row-level DML**; **400 MiB driver memory**; **DB and workspace can't share a VPC**
+- ⚠️ **UC JDBC connection ≠ Lakehouse Federation** (foreign catalogs are incompatible, and LF is off the exam)
+- Store credentials in **secrets**, not the URL (a UC connection is better still)
+- ⚠️ **Custom third-party Spark JARs → dedicated clusters only**
 - Parallelism: **`partitionColumn` + `lowerBound`/`upperBound` + `numPartitions`**
 - ⭐ **`numPartitions` ≤ 50**, use an **indexed** partition column
 - **`fetchSize`**: too low → round trips, too high → OOM

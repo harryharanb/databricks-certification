@@ -43,7 +43,7 @@ This is an explicit "prioritize between" objective — expect scenario questions
 | **Kafka / Kinesis / Pub/Sub** | **Standard connector** — Structured Streaming or Lakeflow pipelines |
 | **SFTP server** | **File ingestion connector** (standard) |
 | **Arbitrary REST API** | **Notebook + REST client → land to volume → Auto Loader**, scheduled with Lakeflow Jobs |
-| **Database with no managed connector** | **JDBC in a notebook**, scheduled with Lakeflow Jobs |
+| **Database with no managed connector** | **JDBC in a notebook**, scheduled with Lakeflow Jobs — via a **bundled connector** or a **UC JDBC connection** (both work on serverless; inline credentials don't) |
 | **Local files, one-off** | **Add data UI** (≤10 files, <2 GB) |
 
 ---
