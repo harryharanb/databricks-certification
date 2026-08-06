@@ -6,5 +6,16 @@
 .idea/
 *.swp
 
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Databricks bundle state (per-machine, per-target — never commit)
+lakehouse/.databricks/
+
+# Rendered exports (regenerate from source instead of versioning binaries)
+exports/
+
 # Scratch / personal notes (uncomment if you keep local-only notes)
 # scratch/

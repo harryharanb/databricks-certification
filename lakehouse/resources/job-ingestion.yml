@@ -1,0 +1,163 @@
+# =============================================================================
+# Ingestion job — the DAG that ties every pattern together
+#
+# Also a working tour of Domain 4 (Lakeflow Jobs): task dependencies, the
+# DAG-based task graph, retries, Run if conditions, and triggers.
+#
+#   generate_data
+#        |
+#        +--> ingest_autoloader ----+
+#        |                          |
+#        +--> ingest_copy_into -----+--> verify_counts --> notify_success
+#        |                          |         |
+#        +--> ingest_jdbc ----------+         +--> alert_on_failure
+#
+# Tasks with no dependency between them RUN IN PARALLEL automatically -- you
+# configure dependencies, not parallelism.
+# =============================================================================
+
+resources:
+  jobs:
+    ingestion_lab:
+      name: ingestion_lab
+
+      # Tags propagate to cloud resources and usage logs, which is how you
+      # attribute cost per team or project. They do not reduce cost.
+      tags:
+        project: lakehouse_lab
+        domain: ingestion
+        env: ${bundle.target}
+
+      # Default is 1. Runs that exceed max concurrency are SKIPPED, so a job
+      # scheduled every 5 minutes that takes 8 will silently drop runs.
+      # Queueing (on by default for UI-created jobs, up to 48h) prevents that.
+      max_concurrent_runs: 1
+      queue:
+        enabled: true
+
+      # --- Trigger -----------------------------------------------------------
+      # A time-based trigger. In `mode: development` targets this is PAUSED
+      # automatically, so deploying to dev cannot accidentally start running.
+      #
+      # For a data-driven alternative, replace `schedule` with `trigger`:
+      #
+      #   trigger:
+      #     file_arrival:
+      #       url: /Volumes/${var.catalog}/${var.bronze_schema}/${var.landing_volume}/orders_json
+      #       min_time_between_triggers_seconds: 900   # cooldown
+      #       wait_after_last_change_seconds: 60       # debounce
+      #
+      # Time-based fires on the clock whether or not data is ready.
+      # Data-driven fires BECAUSE data arrived. Only NEW files trigger --
+      # overwriting an existing file does not.
+      schedule:
+        quartz_cron_expression: '0 0 6 * * ?'      # 06:00 daily
+        timezone_id: UTC
+        pause_status: PAUSED
+
+      email_notifications:
+        on_failure:
+          - ${var.notification_email}
+
+      tasks:
+        # ---------------------------------------------------------------------
+        # 1. Generate sample files
+        # ---------------------------------------------------------------------
+        - task_key: generate_data
+          notebook_task:
+            notebook_path: ../src/setup/generate_sample_data.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.bronze_schema}
+              volume: ${var.landing_volume}
+              wave: all
+          max_retries: 1
+          min_retry_interval_millis: 30000
+          timeout_seconds: 1800
+
+        # ---------------------------------------------------------------------
+        # 2a. Auto Loader
+        #
+        # max_retries is doing real work here. Under the default evolution mode
+        # a new column FAILS the stream with UnknownFieldException on purpose;
+        # the retry restarts it and it resumes with the evolved schema. This is
+        # exactly how Domain 2 schema evolution and Domain 4 retries connect.
+        # ---------------------------------------------------------------------
+        - task_key: ingest_autoloader
+          depends_on:
+            - task_key: generate_data
+          notebook_task:
+            notebook_path: ../src/ingestion/autoloader/a_pyspark_cloudfiles.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.bronze_schema}
+              volume: ${var.landing_volume}
+          max_retries: 2
+          min_retry_interval_millis: 60000
+
+        # ---------------------------------------------------------------------
+        # 2b. COPY INTO — runs in PARALLEL with 2a (no dependency between them)
+        # ---------------------------------------------------------------------
+        - task_key: ingest_copy_into
+          depends_on:
+            - task_key: generate_data
+          sql_task:
+            file:
+              path: ../src/ingestion/copy_into/a_copy_into.sql
+            warehouse_id: ${var.warehouse_id}
+          max_retries: 1
+
+        # ---------------------------------------------------------------------
+        # 2c. The declarative pipeline — also parallel
+        # ---------------------------------------------------------------------
+        - task_key: run_pipeline
+          depends_on:
+            - task_key: generate_data
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.autoloader_medallion.id}
+
+        # ---------------------------------------------------------------------
+        # 3. Verify
+        #
+        # run_if: ALL_DONE means this runs whatever happened upstream, so you
+        # still get a report when one ingestion path failed.
+        #
+        # The six Run if conditions:
+        #   ALL_SUCCESS (default) / AT_LEAST_ONE_SUCCESS / NONE_FAILED
+        #        -> unmet gives status `Upstream failed`
+        #   ALL_DONE
+        #        -> never unmet
+        #   AT_LEAST_ONE_FAILED / ALL_FAILED
+        #        -> unmet gives status `Excluded` (not a failure)
+        # ---------------------------------------------------------------------
+        - task_key: verify_counts
+          depends_on:
+            - task_key: ingest_autoloader
+            - task_key: ingest_copy_into
+            - task_key: run_pipeline
+          run_if: ALL_DONE
+          notebook_task:
+            notebook_path: ../src/ingestion/verify_counts.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.bronze_schema}
+
+        # ---------------------------------------------------------------------
+        # 4. Failure branch
+        #
+        # Fires ONLY if something upstream failed. When everything succeeds this
+        # task is `Excluded` -- which is NOT a failure, and does not make the
+        # run look unhealthy.
+        # ---------------------------------------------------------------------
+        - task_key: alert_on_failure
+          depends_on:
+            - task_key: ingest_autoloader
+            - task_key: ingest_copy_into
+            - task_key: run_pipeline
+          run_if: AT_LEAST_ONE_FAILED
+          notebook_task:
+            notebook_path: ../src/ingestion/verify_counts.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.bronze_schema}
+              mode: alert

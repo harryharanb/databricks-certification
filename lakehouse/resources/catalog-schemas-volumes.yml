@@ -1,0 +1,65 @@
+# =============================================================================
+# Unity Catalog containers: schemas + volumes
+#
+# Bundles CAN declare catalogs, schemas and volumes -- all three are supported
+# resource types. This file deliberately declares only SCHEMAS and VOLUMES.
+#
+# Why the catalog is NOT declared here:
+#   1. Creating a catalog requires CREATE CATALOG on the metastore. Most lab
+#      and non-admin users do not have it, so `bundle deploy` would fail on the
+#      very first resource.
+#   2. In development mode the name_prefix preset ("[dev <user>] ") can be
+#      applied to UC objects, and square brackets/spaces are not valid in a
+#      Unity Catalog identifier.
+#
+# The catalog is therefore an input (${var.catalog}) created once out-of-band
+# by src/setup/bootstrap.sql. Schemas and volumes are safe to manage here
+# because they only need privileges on an existing catalog.
+#
+# If you DO have metastore admin and want the bundle to own the catalog, add:
+#
+#   catalogs:
+#     lab:
+#       name: ${var.catalog}
+#       comment: Lakehouse lab catalog
+#
+# ...and set `presets: {name_prefix: ''}` on the dev target to avoid the
+# invalid-identifier problem above.
+# =============================================================================
+
+resources:
+  schemas:
+    bronze:
+      catalog_name: ${var.catalog}
+      name: ${var.bronze_schema}
+      comment: >-
+        Raw ingested data. Bronze is the single source of truth: appended
+        incrementally, kept in original fidelity, never validated on write.
+
+    silver:
+      catalog_name: ${var.catalog}
+      name: ${var.silver_schema}
+      comment: >-
+        Cleaned and validated data -- schema enforced, deduplicated,
+        normalized. Populated from Domain 3 onward.
+
+  volumes:
+    # Files land here. Auto Loader, COPY INTO and read_files all read from this
+    # same volume so the ingestion surfaces are directly comparable.
+    landing:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.bronze.name}
+      name: ${var.landing_volume}
+      volume_type: MANAGED
+      comment: Landing zone for generated sample files (JSON + CSV).
+
+    # Checkpoints and inferred schemas live OUTSIDE the landing zone on purpose.
+    # Auto Loader state must never sit where a cloud lifecycle policy could
+    # delete it -- losing the checkpoint means losing exactly-once tracking and
+    # reprocessing everything from scratch.
+    checkpoints:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.bronze.name}
+      name: checkpoints
+      volume_type: MANAGED
+      comment: Auto Loader checkpoints and _schemas directories. Do not expire.

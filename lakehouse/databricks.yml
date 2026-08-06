@@ -1,0 +1,133 @@
+# =============================================================================
+# Lakehouse Lab — Declarative Automation Bundle
+# (formerly "Databricks Asset Bundles" / DABs)
+#
+# ONE bundle root for the whole project. Domain folders in this repo are exam
+# syllabus divisions; this is the deployable artifact that cuts across them.
+#
+#   Domain 2 (ingestion)      -> src/ingestion/**        <- built
+#   Domain 3 (transformation) -> src/transformation/**   <- later
+#   Domain 7 (governance)     -> src/governance/**       <- later
+#
+# Quick start:
+#   databricks bundle validate --target dev
+#   databricks bundle deploy   --target dev
+#   databricks bundle run setup_generate_data --target dev
+# =============================================================================
+
+bundle:
+  name: lakehouse_lab
+
+# Pull in every resource definition. Keeping resources in separate files keeps
+# this root file readable as the project grows.
+include:
+  - resources/*.yml
+
+# -----------------------------------------------------------------------------
+# Variables
+#
+# These are what make "one codebase, many targets" work. Each target below
+# overrides them; nothing else about the code changes between environments.
+#
+# Precedence (highest wins):
+#   --var CLI flag  >  BUNDLE_VAR_* env var  >  variable-overrides.json
+#                   >  per-target variables  >  the default here
+# -----------------------------------------------------------------------------
+variables:
+  catalog:
+    description: >-
+      Unity Catalog catalog holding the lab. Must already exist -- catalog
+      creation needs CREATE CATALOG on the metastore, which most lab users
+      do not have. See src/setup/bootstrap.sql.
+    default: lakehouse_dev
+
+  bronze_schema:
+    description: Schema for raw / bronze objects.
+    default: bronze
+
+  silver_schema:
+    description: Schema for cleaned / silver objects (used from Domain 3 onward).
+    default: silver
+
+  landing_volume:
+    description: UC volume name that sample files land in.
+    default: landing
+
+  # NOTE: deliberately a plain variable, not a `lookup:`.
+  # A lookup resolves against a live workspace, which makes
+  # `bundle validate` fail offline and in CI before the warehouse exists.
+  # To use a lookup instead, replace this block with:
+  #   warehouse_id:
+  #     lookup:
+  #       warehouse: my-sql-warehouse
+  warehouse_id:
+    description: SQL warehouse ID for SQL tasks. Override per target.
+    default: ""
+
+  prod_service_principal:
+    description: applicationId of the service principal that runs prod jobs.
+    default: REPLACE_WITH_SERVICE_PRINCIPAL_APPLICATION_ID
+
+  prod_owner_group:
+    description: Group granted CAN_MANAGE on prod resources.
+    default: data-engineering
+
+  notification_email:
+    description: Address for job failure notifications. Empty disables them.
+    default: ""
+
+# -----------------------------------------------------------------------------
+# Targets — the dev / test / prod story
+#
+#   development mode: resources prefixed "[dev <user>]", tagged dev,
+#                     ALL SCHEDULES AND TRIGGERS PAUSED, concurrent runs
+#                     allowed, --cluster-id override permitted.
+#   production  mode: pipelines validated as development:false, Git branch
+#                     checked, service principal recommended,
+#                     --cluster-id override NOT permitted.
+#
+# There are only TWO modes. "test" below is a *target* using development mode
+# with a custom prefix -- not a third mode.
+# -----------------------------------------------------------------------------
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      catalog: lakehouse_dev
+      # UC connections are NOT bundle resources, so they are created out of
+      # band and referenced BY NAME here. If your environments use different
+      # names, this is where you say so.
+      salesforce_connection: salesforce_dev
+      sqlserver_connection: sqlserver_dev
+
+  test:
+    mode: development
+    presets:
+      name_prefix: 'test_'
+      # Keep schedules paused in test too; promotion to prod is what unpauses.
+      trigger_pause_status: PAUSED
+    variables:
+      catalog: lakehouse_test
+      salesforce_connection: salesforce_test
+      sqlserver_connection: sqlserver_test
+
+  prod:
+    mode: production
+    # Production mode without a service principal requires that these paths are
+    # NOT user-specific, and that run_as + permissions are explicit. Setting a
+    # shared root_path keeps `bundle validate --target prod` passing either way.
+    workspace:
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: lakehouse_prod
+      # Real-world naming is rarely tidy. Prod connections are often named by
+      # the platform team, not by convention -- hence explicit overrides rather
+      # than deriving the name from ${bundle.target}.
+      salesforce_connection: sfdc_production_readonly
+      sqlserver_connection: mssql_sales_cdc_prod
+    run_as:
+      service_principal_name: ${var.prod_service_principal}
+    permissions:
+      - level: CAN_MANAGE
+        group_name: ${var.prod_owner_group}

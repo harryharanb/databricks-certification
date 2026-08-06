@@ -1,0 +1,16 @@
+{
+  "name": "__CONNECTION_NAME__",
+  "connection_type": "SQLSERVER",
+  "comment": "SQL Server CDC source for Lakeflow Connect (__TARGET__)",
+  "read_only": true,
+  "options": {
+    "host": "__MSSQL_HOST__",
+    "port": "__MSSQL_PORT__",
+    "user": "__MSSQL_USER__",
+    "password": "__MSSQL_PASSWORD__"
+  },
+  "properties": {
+    "managed_by": "lakehouse_lab_bootstrap",
+    "environment": "__TARGET__"
+  }
+}

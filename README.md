@@ -306,6 +306,28 @@ Every domain folder follows the same shape: numbered topic files → `CHEATSHEET
 
 [Platform](01-platform/CHEATSHEET.md) · [Ingestion](02-ingestion/CHEATSHEET.md) · [Transformation](03-transformation/CHEATSHEET.md) · [Lakeflow Jobs](04-lakeflow-jobs/CHEATSHEET.md) · [CI/CD](05-cicd/CHEATSHEET.md) · [Troubleshooting](06-troubleshooting/CHEATSHEET.md) · [Governance](07-governance/CHEATSHEET.md)
 
+### Runnable code — `lakehouse/`
+
+[`lakehouse/`](lakehouse/) is a **single Databricks bundle project** holding working code for every ingestion pattern, plus the CI/CD machinery that promotes it dev → test → prod. It grows as later domains are covered.
+
+```
+lakehouse/
+├── databricks.yml              # variables + dev/test/prod targets
+├── resources/                  # jobs, pipelines, schemas, volumes
+├── src/setup/                  # bootstrap + 3-wave sample data generator
+├── src/ingestion/              # ⬅ Domain 2
+│   ├── autoloader/               cloudFiles · read_files · streaming tables · pipeline
+│   ├── copy_into/                idempotent SQL loading
+│   ├── lakeflow_connect/         managed connectors
+│   └── jdbc/                     3 approaches, incl. serverless-safe
+├── ci/                         # sample GitHub Actions (not activated)
+└── docs/PROMOTION-RUNBOOK.md   # UI → code, and the UC connection gap
+```
+
+Code lives in **one project rather than inside each domain folder** because a bundle needs exactly one `databricks.yml` at a project root — seven per-domain bundles couldn't reference each other. Markdown stays per-domain; the [project README](lakehouse/README.md) carries the domain→code map.
+
+⚠️ **Schema-validated but not executed against a live workspace.** Expect to fix small things on first run.
+
 ### Practice exams
 
 [`practice-exam/`](practice-exam/) holds **two full-length 45-question mocks** following the official domain weighting, with questions and answer keys in separate files so you can sit them cold.

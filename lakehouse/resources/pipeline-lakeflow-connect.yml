@@ -1,0 +1,139 @@
+# =============================================================================
+# Lakeflow Connect — managed ingestion pipelines
+#
+# !! DEPLOYABLE BUT NOT RUNNABLE IN THIS LAB !!
+#
+# Everything else in this project runs end-to-end against generated sample
+# files. This file cannot, because it needs a real Salesforce / SQL Server /
+# Oracle instance and a Unity Catalog CONNECTION holding live credentials.
+#
+# It is included because the exam objective is explicit -- "Configure Lakeflow
+# Connect to reliably ingest data from diverse enterprise sources" -- and
+# because the CI/CD gap it exposes is the most interesting part of the whole
+# promotion story (see docs/PROMOTION-RUNBOOK.md).
+#
+# To actually use it: create the connection (src/ingestion/lakeflow_connect/
+# a_create_connection.sql), set the variables, then uncomment the resources.
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Connection NAMES are inputs, not resources.
+#
+# Declared here (next to where they are used) and OVERRIDDEN PER TARGET in
+# databricks.yml under `targets.<name>.variables`. The defaults below are only
+# a last-resort fallback -- every real target sets its own:
+#
+#   dev   -> salesforce_dev
+#   test  -> salesforce_test
+#   prod  -> sfdc_production_readonly     (deliberately NOT a tidy convention,
+#                                          because real prod names rarely are)
+#
+# Override precedence, highest first:
+#   --var salesforce_connection=x
+#   BUNDLE_VAR_salesforce_connection=x
+#   .databricks/bundle/<target>/variable-overrides.json
+#   targets.<target>.variables            <- what this project uses
+#   the `default:` below
+#
+# If your naming IS consistent across environments you can skip the per-target
+# overrides entirely and derive it:
+#     default: salesforce_${bundle.target}
+# -----------------------------------------------------------------------------
+variables:
+  salesforce_connection:
+    description: >-
+      Name of an existing Unity Catalog connection to Salesforce.
+      Connections CANNOT be created by a bundle -- `connections` is not a
+      supported resource type. Create it first with
+      connections/bootstrap-connections.sh, then reference it by name here.
+    default: salesforce_dev
+
+  sqlserver_connection:
+    description: Name of an existing Unity Catalog connection to SQL Server.
+    default: sqlserver_dev
+
+# -----------------------------------------------------------------------------
+# Uncomment the block below once you have a real connection.
+#
+# Two critical constraints, both taken from the bundle JSON schema:
+#
+#   1. `ingestion_definition` CANNOT be combined with `libraries`, `schema`,
+#      `target`, or `catalog` on the same pipeline. Managed ingestion pipelines
+#      declare their destinations INSIDE each object entry instead. Setting
+#      `catalog:` alongside `ingestion_definition:` will fail validation.
+#
+#   2. `gateway_definition` fields are PRIVATE PREVIEW, and `connection_id` is
+#      DEPRECATED in favour of `connection_name`.
+# -----------------------------------------------------------------------------
+
+# resources:
+#   pipelines:
+#
+#     # -------------------------------------------------------------------------
+#     # A. SaaS connector (Salesforce) — no gateway
+#     #
+#     # SaaS connectors have THREE components and no gateway: a connection, an
+#     # ingestion pipeline, and destination tables. Everything runs SERVERLESS.
+#     # -------------------------------------------------------------------------
+#     salesforce_ingest:
+#       name: salesforce_ingest_${bundle.target}
+#       # NOTE: no `catalog:`, no `schema:`, no `target:`, no `libraries:` here.
+#       ingestion_definition:
+#         connection_name: ${var.salesforce_connection}
+#         objects:
+#           - table:
+#               source_schema: objects
+#               source_table: Account
+#               destination_catalog: ${var.catalog}
+#               destination_schema: ${var.bronze_schema}
+#               destination_table: sf_account
+#           - table:
+#               source_schema: objects
+#               source_table: Opportunity
+#               destination_catalog: ${var.catalog}
+#               destination_schema: ${var.bronze_schema}
+#               destination_table: sf_opportunity
+#         table_configuration:
+#           scd_type: SCD_TYPE_1
+#       continuous: false
+#       development: false
+#
+#     # -------------------------------------------------------------------------
+#     # B. Database CDC (SQL Server) — gateway + ingestion pipeline
+#     #
+#     # Database connectors add a GATEWAY. The five components are:
+#     #
+#     #   Connection (UC object)
+#     #        -> Ingestion gateway   CLASSIC compute, runs CONTINUOUSLY to
+#     #                               capture changes before the source
+#     #                               truncates its change logs
+#     #        -> Staging storage     a UC volume, auto-purged after 30 days
+#     #        -> Ingestion pipeline  SERVERLESS compute
+#     #        -> Destination tables  always STREAMING TABLES
+#     #
+#     # The classic-compute gateway running continuously is why this one is not
+#     # left enabled in a study repo -- it would bill around the clock.
+#     # -------------------------------------------------------------------------
+#     sqlserver_gateway:
+#       name: sqlserver_gateway_${bundle.target}
+#       gateway_definition:
+#         connection_name: ${var.sqlserver_connection}
+#         gateway_storage_catalog: ${var.catalog}
+#         gateway_storage_schema: ${var.bronze_schema}
+#         gateway_storage_name: sqlserver_staging
+#
+#     sqlserver_ingest:
+#       name: sqlserver_ingest_${bundle.target}
+#       ingestion_definition:
+#         # Reference the gateway rather than the connection directly.
+#         ingestion_gateway_id: ${resources.pipelines.sqlserver_gateway.id}
+#         objects:
+#           - schema:
+#               source_catalog: SalesDB
+#               source_schema: dbo
+#               destination_catalog: ${var.catalog}
+#               destination_schema: ${var.bronze_schema}
+#         table_configuration:
+#           scd_type: SCD_TYPE_2        # keep history
+#       continuous: false
+#       development: false

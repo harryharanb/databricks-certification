@@ -1,0 +1,52 @@
+# =============================================================================
+# Lakeflow Spark Declarative Pipeline (formerly Delta Live Tables / DLT)
+#
+# Runs src/ingestion/autoloader/d_pipeline_autoloader.py, which builds
+# bronze -> quarantine -> silver -> gold with expectations.
+#
+# This is Auto Loader at its most managed altitude: no checkpoint paths to
+# manage, autoscaling compute, quality gates, and retries handled for you.
+# =============================================================================
+
+resources:
+  pipelines:
+    autoloader_medallion:
+      name: autoloader_medallion
+
+      # Destination for the pipeline's tables. Note that a NORMAL pipeline sets
+      # catalog/schema here -- a MANAGED INGESTION pipeline (Lakeflow Connect)
+      # must NOT, because ingestion_definition is mutually exclusive with
+      # catalog/schema/target/libraries. See pipeline-lakeflow-connect.yml.
+      catalog: ${var.catalog}
+      schema: ${var.bronze_schema}
+
+      # Serverless pipeline compute: no cluster sizing, Photon and autoscaling
+      # applied automatically.
+      serverless: true
+
+      # In `mode: development` targets the bundle sets development: true for
+      # you; production mode VALIDATES that it is false. Left unset so the
+      # deployment mode governs it.
+      # development: false
+
+      # false = triggered (runs to completion and stops)
+      # true  = continuous (always running; uses exponential backoff on
+      #         repeated failures)
+      continuous: false
+
+      libraries:
+        - notebook:
+            path: ../src/ingestion/autoloader/d_pipeline_autoloader.py
+
+      # Surfaced to the pipeline as spark.conf values.
+      configuration:
+        lab.catalog: ${var.catalog}
+        lab.bronze_schema: ${var.bronze_schema}
+        lab.landing_volume: ${var.landing_volume}
+
+      notifications:
+        - email_recipients:
+            - ${var.notification_email}
+          alerts:
+            - on-update-failure
+            - on-flow-failure

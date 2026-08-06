@@ -1,0 +1,153 @@
+# =============================================================================
+# SAMPLE GitHub Actions workflow — NOT ACTIVE
+#
+# !! THIS FILE IS DELIBERATELY *NOT* IN .github/workflows/ !!
+#
+# This is a study repository. An active workflow here would fire on every push,
+# fail for lack of secrets, and email you failure notices for a pipeline that
+# was never meant to run.
+#
+# To actually use it in a real project:
+#   mkdir -p .github/workflows
+#   cp lakehouse/ci/github-actions-deploy.yml .github/workflows/deploy.yml
+#   ...then set the secrets listed under "Required secrets" below.
+# =============================================================================
+
+name: Deploy lakehouse bundle
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ['lakehouse/**']
+  push:
+    branches: [main]
+    paths: ['lakehouse/**']
+
+# -----------------------------------------------------------------------------
+# Required secrets / variables
+#
+#   DATABRICKS_HOST            https://<workspace>.cloud.databricks.com
+#   DATABRICKS_CLIENT_ID       service principal applicationId
+#   DATABRICKS_CLIENT_SECRET   service principal OAuth secret
+#
+# Databricks recommends SERVICE PRINCIPALS rather than user credentials for
+# CI/CD -- and, better still, WORKLOAD IDENTITY FEDERATION, which removes the
+# need for Databricks secrets entirely. With federation you drop
+# CLIENT_ID/CLIENT_SECRET and authenticate via the GitHub OIDC token, using the
+# `permissions: id-token: write` block below.
+# -----------------------------------------------------------------------------
+
+permissions:
+  contents: read
+  id-token: write        # required for workload identity federation
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # On PR: validate only. Never deploy from an unmerged branch.
+  # ---------------------------------------------------------------------------
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./lakehouse
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+
+      # Catches YAML syntax errors AND unresolved variables/substitutions
+      # before anything touches a workspace.
+      - name: Validate dev target
+        run: databricks bundle validate --target dev
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+
+      - name: Validate prod target
+        run: databricks bundle validate --target prod
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+
+      # Shows exactly which resources would be created, updated or deleted.
+      # Post this into the PR so reviewers see the blast radius.
+      - name: Plan (preview only, no changes)
+        run: databricks bundle plan --target prod
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+
+  # ---------------------------------------------------------------------------
+  # On merge to main: dev -> test -> prod
+  # ---------------------------------------------------------------------------
+  deploy:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./lakehouse
+    strategy:
+      max-parallel: 1          # strictly sequential promotion
+      matrix:
+        target: [dev, test, prod]
+    environment: ${{ matrix.target }}     # lets you require approval for prod
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+
+      # ---------------------------------------------------------------------
+      # THE CONNECTION GAP
+      #
+      # `connections` is NOT a bundle resource type -- verified against
+      # bundle/schema/jsonschema.json in databricks/cli (33 types, none of
+      # them connections). So UC connections used by Lakeflow Connect and UC
+      # JDBC must be created OUTSIDE `bundle deploy`.
+      #
+      # This CLI step is the dev/test answer. For prod, Terraform
+      # (databricks_connection) is the better fit -- see
+      # docs/PROMOTION-RUNBOOK.md for the full comparison.
+      # ---------------------------------------------------------------------
+      # ORDER MATTERS: this must succeed before `bundle deploy`, because a
+      # pipeline whose connection_name does not resolve will fail to deploy.
+      - name: Ensure UC connections exist
+        run: ./connections/bootstrap-connections.sh ${{ matrix.target }}
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+          # Source credentials — from your secret store, never from Git.
+          SF_HOST: ${{ secrets.SF_HOST }}
+          SF_CLIENT_ID: ${{ secrets.SF_CLIENT_ID }}
+          SF_CLIENT_SECRET: ${{ secrets.SF_CLIENT_SECRET }}
+          MSSQL_HOST: ${{ secrets.MSSQL_HOST }}
+          MSSQL_USER: ${{ secrets.MSSQL_USER }}
+          MSSQL_PASSWORD: ${{ secrets.MSSQL_PASSWORD }}
+          CONNECTION_GRANT_GROUP: data-engineering
+
+      - name: Validate
+        run: databricks bundle validate --target ${{ matrix.target }}
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+
+      # --auto-approve is REQUIRED in CI -- there is nobody to answer an
+      # interactive confirmation prompt.
+      - name: Deploy
+        run: databricks bundle deploy --target ${{ matrix.target }} --auto-approve
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+
+      # Smoke-test dev only. Never auto-run a prod job from CI.
+      - name: Smoke test (dev only)
+        if: matrix.target == 'dev'
+        run: databricks bundle run ingestion_lab --target dev
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}

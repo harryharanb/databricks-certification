@@ -1,0 +1,16 @@
+{
+  "name": "__CONNECTION_NAME__",
+  "connection_type": "SALESFORCE",
+  "comment": "Salesforce source for Lakeflow Connect managed ingestion (__TARGET__)",
+  "read_only": true,
+  "options": {
+    "host": "__SF_HOST__",
+    "client_id": "__SF_CLIENT_ID__",
+    "client_secret": "__SF_CLIENT_SECRET__",
+    "oauth_scope": "api refresh_token"
+  },
+  "properties": {
+    "managed_by": "lakehouse_lab_bootstrap",
+    "environment": "__TARGET__"
+  }
+}
