@@ -57,5 +57,5 @@ This is a genuine reversal from older guidance, where `COPY INTO` was *the* SQL 
 
 ## Study notes
 
-- [`../../../../02-ingestion/05-copy-into.md`](../../../../02-ingestion/05-copy-into.md)
-- [`../../../../02-ingestion/10-choosing-ingestion.md`](../../../../02-ingestion/10-choosing-ingestion.md)
+- [`../../../../de-associate/02-ingestion/05-copy-into.md`](../../../../de-associate/02-ingestion/05-copy-into.md)
+- [`../../../../de-associate/02-ingestion/10-choosing-ingestion.md`](../../../../de-associate/02-ingestion/10-choosing-ingestion.md)

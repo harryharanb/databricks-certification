@@ -48,5 +48,5 @@ Approach 2 needs a UC connection, and **`connections` is not a bundle resource t
 
 ## Study notes
 
-- [`../../../../02-ingestion/08-jdbc-rest.md`](../../../../02-ingestion/08-jdbc-rest.md)
-- [`../../../../01-platform/08-serverless-limitations.md`](../../../../01-platform/08-serverless-limitations.md)
+- [`../../../../de-associate/02-ingestion/08-jdbc-rest.md`](../../../../de-associate/02-ingestion/08-jdbc-rest.md)
+- [`../../../../de-associate/01-platform/08-serverless-limitations.md`](../../../../de-associate/01-platform/08-serverless-limitations.md)

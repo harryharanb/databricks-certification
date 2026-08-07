@@ -88,7 +88,7 @@ Changing the checkpoint location means you have **abandoned the previous stream 
 
 ## Study notes
 
-- [`../../../../02-ingestion/02-auto-loader.md`](../../../../02-ingestion/02-auto-loader.md) — engine, checkpoints, options
-- [`../../../../02-ingestion/03-schema-evolution.md`](../../../../02-ingestion/03-schema-evolution.md) — the five modes, `_rescued_data`
-- [`../../../../02-ingestion/04-file-detection-modes.md`](../../../../02-ingestion/04-file-detection-modes.md) — listing vs. notification
-- [`../../../../02-ingestion/06-streaming-tables.md`](../../../../02-ingestion/06-streaming-tables.md) — `read_files`, streaming tables
+- [`../../../../de-associate/02-ingestion/02-auto-loader.md`](../../../../de-associate/02-ingestion/02-auto-loader.md) — engine, checkpoints, options
+- [`../../../../de-associate/02-ingestion/03-schema-evolution.md`](../../../../de-associate/02-ingestion/03-schema-evolution.md) — the five modes, `_rescued_data`
+- [`../../../../de-associate/02-ingestion/04-file-detection-modes.md`](../../../../de-associate/02-ingestion/04-file-detection-modes.md) — listing vs. notification
+- [`../../../../de-associate/02-ingestion/06-streaming-tables.md`](../../../../de-associate/02-ingestion/06-streaming-tables.md) — `read_files`, streaming tables

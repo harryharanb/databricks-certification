@@ -219,6 +219,6 @@ All live in the three-tier hierarchy: **Catalog → Schema → object**. **Manag
 > 📎 **How incremental refresh actually detects changes** (row tracking, the Enzyme
 > cost model), whether MVs can produce **duplicates** with logical keys, and using
 > MVs as **SCD Type 1** tables →
-> [`../deep-dives/01-mv-incremental-refresh.md`](../deep-dives/01-mv-incremental-refresh.md)
+> [`../../deep-dives/01-mv-incremental-refresh.md`](../../deep-dives/01-mv-incremental-refresh.md)
 >
 > Not required for the exam — the exam-relevant facts are all above.

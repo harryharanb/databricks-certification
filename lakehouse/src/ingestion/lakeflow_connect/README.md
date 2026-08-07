@@ -67,5 +67,5 @@ Because connections live outside the bundle, they don't get variable substitutio
 
 ## Study notes
 
-- [`../../../../02-ingestion/07-lakeflow-connect.md`](../../../../02-ingestion/07-lakeflow-connect.md)
-- [`../../../../02-ingestion/10-choosing-ingestion.md`](../../../../02-ingestion/10-choosing-ingestion.md)
+- [`../../../../de-associate/02-ingestion/07-lakeflow-connect.md`](../../../../de-associate/02-ingestion/07-lakeflow-connect.md)
+- [`../../../../de-associate/02-ingestion/10-choosing-ingestion.md`](../../../../de-associate/02-ingestion/10-choosing-ingestion.md)

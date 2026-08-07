@@ -41,7 +41,7 @@ Map each requirement: **"reliable rollbacks"** → Delta **time travel**; **"aud
 - **C** — object storage alone has no transactions, versioning, or governance.
 - **D** — in-memory DataFrames are ephemeral; they can't provide audit trails.
 
-→ [`01-platform/03-delta-lake.md`](../01-platform/03-delta-lake.md)
+→ [`../01-platform/03-delta-lake.md`](../01-platform/03-delta-lake.md)
 
 ---
 
@@ -52,7 +52,7 @@ Map each requirement: **"reliable rollbacks"** → Delta **time travel**; **"aud
 - **C** — pools reduce **startup time**, not the DBU rate, and idle instances still incur cloud charges.
 - **D** — a longer timeout means **more** idle cost.
 
-→ [`01-platform/05-compute-types.md`](../01-platform/05-compute-types.md)
+→ [`../01-platform/05-compute-types.md`](../01-platform/05-compute-types.md)
 
 ---
 
@@ -61,7 +61,7 @@ Map each requirement: **"reliable rollbacks"** → Delta **time travel**; **"aud
 
 ⭐ **A is the classic distractor**: pools are DBU-free while idle, not cost-free.
 
-→ [`01-platform/07-compute-config.md`](../01-platform/07-compute-config.md)
+→ [`../01-platform/07-compute-config.md`](../01-platform/07-compute-config.md)
 
 ---
 
@@ -72,7 +72,7 @@ The overwrite behavior matters for the engineer's stated concern: since files ca
 
 - **B**, **C**, **D** each get the format, latency, or overwrite behavior wrong.
 
-→ [`02-ingestion/01-ingestion-patterns.md`](../02-ingestion/01-ingestion-patterns.md) · [`02-ingestion/02-auto-loader.md`](../02-ingestion/02-auto-loader.md)
+→ [`../02-ingestion/01-ingestion-patterns.md`](../02-ingestion/01-ingestion-patterns.md) · [`../02-ingestion/02-auto-loader.md`](../02-ingestion/02-auto-loader.md)
 
 ---
 
@@ -83,28 +83,28 @@ The overwrite behavior matters for the engineer's stated concern: since files ca
 - **C** never evolves the schema at all.
 - **D** fails permanently on any new column.
 
-→ [`02-ingestion/03-schema-evolution.md`](../02-ingestion/03-schema-evolution.md)
+→ [`../02-ingestion/03-schema-evolution.md`](../02-ingestion/03-schema-evolution.md)
 
 ---
 
 ### Q6 — B · *Domain 2*
 "If the source directory is empty, Auto Loader **requires you to provide a schema** as there is no data to perform inference."
 
-→ [`02-ingestion/03-schema-evolution.md`](../02-ingestion/03-schema-evolution.md)
+→ [`../02-ingestion/03-schema-evolution.md`](../02-ingestion/03-schema-evolution.md)
 
 ---
 
 ### Q7 — B · *Domain 2*
 Auto Loader samples "the first **50 GB or 1000 files** that it discovers, **whichever limit is crossed first**" (the FAQ phrases it as the most recent by file modification time).
 
-→ [`02-ingestion/03-schema-evolution.md`](../02-ingestion/03-schema-evolution.md)
+→ [`../02-ingestion/03-schema-evolution.md`](../02-ingestion/03-schema-evolution.md)
 
 ---
 
 ### Q8 — B · *Domain 2*
 On AWS, Auto Loader uses **SNS** as the notification service and **SQS** as the queue service (limit 100 per bucket). GCS uses **Pub/Sub** for both; Azure uses **Event Grid + Queue Storage**.
 
-→ [`02-ingestion/04-file-detection-modes.md`](../02-ingestion/04-file-detection-modes.md)
+→ [`../02-ingestion/04-file-detection-modes.md`](../02-ingestion/04-file-detection-modes.md)
 
 ---
 
@@ -115,7 +115,7 @@ On AWS, Auto Loader uses **SNS** as the notification service and **SQS** as the 
 - **C** — not the correct option name or clause.
 - **D** — multi-line JSON is **not** handled by default.
 
-→ [`02-ingestion/05-copy-into.md`](../02-ingestion/05-copy-into.md)
+→ [`../02-ingestion/05-copy-into.md`](../02-ingestion/05-copy-into.md)
 
 ---
 
@@ -126,21 +126,21 @@ The objective itself describes this: use REST clients in notebooks to "land data
 - **C** — ⚠️ **Lakehouse Federation was removed from the exam**, and it doesn't query arbitrary REST APIs anyway.
 - **D** — `COPY INTO` reads cloud storage paths, not API endpoints.
 
-→ [`02-ingestion/08-jdbc-rest.md`](../02-ingestion/08-jdbc-rest.md)
+→ [`../02-ingestion/08-jdbc-rest.md`](../02-ingestion/08-jdbc-rest.md)
 
 ---
 
 ### Q11 — B · *Domain 2*
 **Managed connectors are fully supported by Databricks; community connectors are built and maintained by the community.** Databricks recommends starting with the most managed layer.
 
-→ [`02-ingestion/07-lakeflow-connect.md`](../02-ingestion/07-lakeflow-connect.md)
+→ [`../02-ingestion/07-lakeflow-connect.md`](../02-ingestion/07-lakeflow-connect.md)
 
 ---
 
 ### Q12 — B · *Domain 2*
 ⭐ Same concept, **opposite defaults**: `read_files` defaults **`inferColumnTypes` to `true`**, while Auto Loader's **`cloudFiles.inferColumnTypes` defaults to `false`** (so JSON/CSV/XML columns arrive as STRING).
 
-→ [`02-ingestion/06-streaming-tables.md`](../02-ingestion/06-streaming-tables.md)
+→ [`../02-ingestion/06-streaming-tables.md`](../02-ingestion/06-streaming-tables.md)
 
 ---
 
@@ -151,7 +151,7 @@ The objective itself describes this: use REST clients in notebooks to "land data
 - **C** — maps suit ~500 fields but **statistics cannot be collected** on them.
 - **D** — not a table strategy at all.
 
-→ [`02-ingestion/09-semi-structured.md`](../02-ingestion/09-semi-structured.md)
+→ [`../02-ingestion/09-semi-structured.md`](../02-ingestion/09-semi-structured.md)
 
 ---
 
@@ -162,21 +162,21 @@ The objective itself describes this: use REST clients in notebooks to "land data
 - **B** — LEFT SEMI returns left rows that **do** match.
 - **D** — returns everything from both sides.
 
-→ [`03-transformation/03-joins-unions.md`](../03-transformation/03-joins-unions.md)
+→ [`../03-transformation/03-joins-unions.md`](../03-transformation/03-joins-unions.md)
 
 ---
 
 ### Q15 — B · *Domain 3*
 "**Omitting join criteria converts any join type into a CROSS JOIN behavior**" — a Cartesian product. This is the classic cause of a job that suddenly runs for hours with an exploding row count.
 
-→ [`03-transformation/03-joins-unions.md`](../03-transformation/03-joins-unions.md)
+→ [`../03-transformation/03-joins-unions.md`](../03-transformation/03-joins-unions.md)
 
 ---
 
 ### Q16 — B · *Domain 3*
 Passing a **list of column names** (`on=["k1","k2"]`) **deduplicates the join columns** in the output. An explicit boolean condition (**A**) keeps **both** copies, which causes ambiguous-column errors downstream.
 
-→ [`03-transformation/03-joins-unions.md`](../03-transformation/03-joins-unions.md)
+→ [`../03-transformation/03-joins-unions.md`](../03-transformation/03-joins-unions.md)
 
 ---
 
@@ -187,14 +187,14 @@ Passing a **list of column names** (`on=["k1","k2"]`) **deduplicates the join co
 - **A** — `substring` extracts characters, not split components.
 - **D** — `explode` creates rows, not a column value.
 
-→ [`03-transformation/04-columns-rows-arrays.md`](../03-transformation/04-columns-rows-arrays.md)
+→ [`../03-transformation/04-columns-rows-arrays.md`](../03-transformation/04-columns-rows-arrays.md)
 
 ---
 
 ### Q18 — B · *Domain 3*
 Exploding a **map** produces **two columns, `key` and `value`**, one row per pair. Exploding an **array** produces one column named `col`.
 
-→ [`03-transformation/04-columns-rows-arrays.md`](../03-transformation/04-columns-rows-arrays.md)
+→ [`../03-transformation/04-columns-rows-arrays.md`](../03-transformation/04-columns-rows-arrays.md)
 
 ---
 
@@ -204,14 +204,14 @@ A **streaming table** refresh "only evaluates new rows that have arrived after t
 - **B** — a materialized view refreshes incrementally but **recomputes changed results** rather than purely appending new rows.
 - **A**, **D** — views store nothing.
 
-→ [`03-transformation/07-gold-layer-objects.md`](../03-transformation/07-gold-layer-objects.md)
+→ [`../03-transformation/07-gold-layer-objects.md`](../03-transformation/07-gold-layer-objects.md)
 
 ---
 
 ### Q20 — B · *Domain 3*
 Streaming table refreshes are **incremental** and don't recalculate existing data — "removing filters won't reprocess previously filtered rows." A **`FULL` refresh** recomputes from all source data.
 
-→ [`03-transformation/07-gold-layer-objects.md`](../03-transformation/07-gold-layer-objects.md)
+→ [`../03-transformation/07-gold-layer-objects.md`](../03-transformation/07-gold-layer-objects.md)
 
 ---
 
@@ -222,35 +222,35 @@ Streaming table refreshes are **incremental** and don't recalculate existing dat
 - **B** — drops the bad rows but the pipeline continues.
 - **D** — `expect_all` groups multiple expectations at the default *warn* level.
 
-→ [`03-transformation/08-data-quality.md`](../03-transformation/08-data-quality.md)
+→ [`../03-transformation/08-data-quality.md`](../03-transformation/08-data-quality.md)
 
 ---
 
 ### Q22 — B · *Domain 3*
 A `CHECK` constraint can use "any SQL functions in Spark that always return the same result given the same arguments" — **except user-defined functions, aggregate functions, window functions, and functions returning multiple rows**.
 
-→ [`03-transformation/08-data-quality.md`](../03-transformation/08-data-quality.md)
+→ [`../03-transformation/08-data-quality.md`](../03-transformation/08-data-quality.md)
 
 ---
 
 ### Q23 — B · *Domain 3*
 **`spark.default.parallelism`** applies to the **RDD API**. DataFrame and SQL shuffles use **`spark.sql.shuffle.partitions`** — which is what actually matters on Databricks, since RDDs aren't even supported on serverless or Standard access mode.
 
-→ [`03-transformation/06-tuning-parameters.md`](../03-transformation/06-tuning-parameters.md)
+→ [`../03-transformation/06-tuning-parameters.md`](../03-transformation/06-tuning-parameters.md)
 
 ---
 
 ### Q24 — B · *Domain 4*
 "By default, **only a single run of a job can be active at a time**," and "**runs are skipped when they exceed the configured max concurrency**." Queueing (enabled by default for UI-created jobs, up to 48 hours) prevents silent loss.
 
-→ [`04-lakeflow-jobs/01-jobs-concepts.md`](../04-lakeflow-jobs/01-jobs-concepts.md)
+→ [`../04-lakeflow-jobs/01-jobs-concepts.md`](../04-lakeflow-jobs/01-jobs-concepts.md)
 
 ---
 
 ### Q25 — C · *Domain 4*
 The **Run Job** task calls another job as a task, enabling modular, reusable job composition and parent/child hierarchies.
 
-→ [`04-lakeflow-jobs/02-task-types.md`](../04-lakeflow-jobs/02-task-types.md)
+→ [`../04-lakeflow-jobs/02-task-types.md`](../04-lakeflow-jobs/02-task-types.md)
 
 ---
 
@@ -261,7 +261,7 @@ The **If/else condition task** adds branching by "executing job segments based o
 - **C** — looping, not branching.
 - **D** — failure handling.
 
-→ [`04-lakeflow-jobs/04-control-flow.md`](../04-lakeflow-jobs/04-control-flow.md)
+→ [`../04-lakeflow-jobs/04-control-flow.md`](../04-lakeflow-jobs/04-control-flow.md)
 
 ---
 
@@ -270,7 +270,7 @@ The **If/else condition task** adds branching by "executing job segments based o
 
 ⭐ If a scenario describes a parameter arriving as literal text, this is the cause.
 
-→ [`04-lakeflow-jobs/07-parameters.md`](../04-lakeflow-jobs/07-parameters.md)
+→ [`../04-lakeflow-jobs/07-parameters.md`](../04-lakeflow-jobs/07-parameters.md)
 
 ---
 
@@ -281,7 +281,7 @@ The **If/else condition task** adds branching by "executing job segments based o
 - **B** — timeline shows duration and overlap within one run.
 - **D** — the runs list only filters within 48 hours and isn't per-task.
 
-→ [`06-troubleshooting/01-jobs-monitoring.md`](../06-troubleshooting/01-jobs-monitoring.md)
+→ [`../06-troubleshooting/01-jobs-monitoring.md`](../06-troubleshooting/01-jobs-monitoring.md)
 
 ---
 
@@ -292,14 +292,14 @@ The **If/else condition task** adds branching by "executing job segments based o
 - **C** — an Auto Loader option, not a trigger setting.
 - **D** — a schedule ignores whether files actually arrived.
 
-→ [`04-lakeflow-jobs/05-triggers-schedules.md`](../04-lakeflow-jobs/05-triggers-schedules.md)
+→ [`../04-lakeflow-jobs/05-triggers-schedules.md`](../04-lakeflow-jobs/05-triggers-schedules.md)
 
 ---
 
 ### Q30 — C · *Domain 4*
 Databricks "retains run history for **60 days** for both jobs and pipelines." ⚠️ Don't confuse this with the **48-hour** window used by the runs-list filters and status graph.
 
-→ [`04-lakeflow-jobs/08-monitoring-repair.md`](../04-lakeflow-jobs/08-monitoring-repair.md)
+→ [`../04-lakeflow-jobs/08-monitoring-repair.md`](../04-lakeflow-jobs/08-monitoring-repair.md)
 
 ---
 
@@ -308,7 +308,7 @@ Development mode "accepts `--cluster-id <cluster-id>` to override existing clust
 
 ⭐ A clean, enumerable asymmetry — good exam material.
 
-→ [`05-cicd/05-targets-modes.md`](../05-cicd/05-targets-modes.md)
+→ [`../05-cicd/05-targets-modes.md`](../05-cicd/05-targets-modes.md)
 
 ---
 
@@ -317,7 +317,7 @@ Development mode "accepts `--cluster-id <cluster-id>` to override existing clust
 
 - **C** — `destroy` would delete the job entirely.
 
-→ [`05-cicd/06-cli-commands.md`](../05-cicd/06-cli-commands.md)
+→ [`../05-cicd/06-cli-commands.md`](../05-cicd/06-cli-commands.md)
 
 ---
 
@@ -328,14 +328,14 @@ Development mode "accepts `--cluster-id <cluster-id>` to override existing clust
 - **C** — forces stale lock acquisition.
 - **D** — deploys specific resources (and is "not recommended for production").
 
-→ [`05-cicd/06-cli-commands.md`](../05-cicd/06-cli-commands.md)
+→ [`../05-cicd/06-cli-commands.md`](../05-cicd/06-cli-commands.md)
 
 ---
 
 ### Q34 — B · *Domain 5*
 "To modify a public remote repository **or to work with private repositories**, configure Git credentials with **Write** permissions."
 
-→ [`05-cicd/01-git-folders.md`](../05-cicd/01-git-folders.md)
+→ [`../05-cicd/01-git-folders.md`](../05-cicd/01-git-folders.md)
 
 ---
 
@@ -349,14 +349,14 @@ Why the others fail:
 
 ⭐ **Exam tactic:** match the **described characteristics** (multi-user isolation + autoscaling), not the label that looks most modern.
 
-→ [`01-platform/10-choosing-compute.md`](../01-platform/10-choosing-compute.md)
+→ [`../01-platform/10-choosing-compute.md`](../01-platform/10-choosing-compute.md)
 
 ---
 
 ### Q36 — B · *Domain 6*
 Defaults: **`skewedPartitionThresholdInBytes` = 256 MB** and **`skewedPartitionFactor` = 5**. **Both** conditions must hold.
 
-→ [`06-troubleshooting/03-skew-shuffle-spill.md`](../06-troubleshooting/03-skew-shuffle-spill.md)
+→ [`../06-troubleshooting/03-skew-shuffle-spill.md`](../06-troubleshooting/03-skew-shuffle-spill.md)
 
 ---
 
@@ -365,7 +365,7 @@ Predictive optimization "automatically runs **`OPTIMIZE`, `VACUUM`, and `ANALYZE
 
 - **B** — ⚠️ **`OPTIMIZE` does not run `ZORDER`** under predictive optimization.
 
-→ [`06-troubleshooting/05-predictive-optimization.md`](../06-troubleshooting/05-predictive-optimization.md)
+→ [`../06-troubleshooting/05-predictive-optimization.md`](../06-troubleshooting/05-predictive-optimization.md)
 
 ---
 
@@ -374,14 +374,14 @@ Predictive optimization applies to **Unity Catalog managed tables only** (Delta 
 
 ⭐ A strong practical argument for managed tables — external tables get no automatic maintenance.
 
-→ [`06-troubleshooting/05-predictive-optimization.md`](../06-troubleshooting/05-predictive-optimization.md)
+→ [`../06-troubleshooting/05-predictive-optimization.md`](../06-troubleshooting/05-predictive-optimization.md)
 
 ---
 
 ### Q39 — B · *Domain 6*
 A **`GLOBAL_INIT_SCRIPT_FAILURE`** — an admin-configured global init script runs on **every** cluster, so a failure there breaks all of them at once. A cluster-scoped script failure affects only that cluster.
 
-→ [`06-troubleshooting/06-cluster-diagnostics.md`](../06-troubleshooting/06-cluster-diagnostics.md)
+→ [`../06-troubleshooting/06-cluster-diagnostics.md`](../06-troubleshooting/06-cluster-diagnostics.md)
 
 ---
 
@@ -390,7 +390,7 @@ A **`GLOBAL_INIT_SCRIPT_FAILURE`** — an admin-configured global init script ru
 
 ⚠️ Don't confuse this with the **7-day** (configurable 7–30) recovery period for **dropped managed tables**.
 
-→ [`07-governance/02-table-operations.md`](../07-governance/02-table-operations.md)
+→ [`../07-governance/02-table-operations.md`](../07-governance/02-table-operations.md)
 
 ---
 
@@ -403,21 +403,21 @@ The docs state DENY "applies **exclusively to the `hive_metastore` catalog** and
 
 ⚠️ The exam objective names DENY, so know both its semantics *and* this scope limit.
 
-→ [`07-governance/05-grant-revoke-deny.md`](../07-governance/05-grant-revoke-deny.md)
+→ [`../07-governance/05-grant-revoke-deny.md`](../07-governance/05-grant-revoke-deny.md)
 
 ---
 
 ### Q42 — C · *Domain 7*
 Service principals are referenced by their **`applicationId`**. Users are referenced by **email**, groups by **name** (backticks for special characters).
 
-→ [`07-governance/05-grant-revoke-deny.md`](../07-governance/05-grant-revoke-deny.md)
+→ [`../07-governance/05-grant-revoke-deny.md`](../07-governance/05-grant-revoke-deny.md)
 
 ---
 
 ### Q43 — B · *Domain 7*
 **`BROWSE`** enables "discovering objects and viewing metadata **without `USE CATALOG`/`USE SCHEMA`**" — and without data access. Databricks recommends granting it to "All account users" at catalog level.
 
-→ [`07-governance/04-privileges.md`](../07-governance/04-privileges.md)
+→ [`../07-governance/04-privileges.md`](../07-governance/04-privileges.md)
 
 ---
 
@@ -426,14 +426,14 @@ With **ANSI mode disabled, uncastable values silently convert to `NULL`**, so a 
 
 ⭐ A silently-wrong security filter is far worse than a loud failure.
 
-→ [`07-governance/06-row-column-security.md`](../07-governance/06-row-column-security.md)
+→ [`../07-governance/06-row-column-security.md`](../07-governance/06-row-column-security.md)
 
 ---
 
 ### Q45 — B · *Domain 7*
 Privileges **inherit downward**: granting at a container level "automatically applies to **current and future** child objects." Granting `SELECT` on a schema grants it on all tables in that schema, including ones created later.
 
-→ [`07-governance/03-security-hierarchy.md`](../07-governance/03-security-hierarchy.md)
+→ [`../07-governance/03-security-hierarchy.md`](../07-governance/03-security-hierarchy.md)
 
 ---
 

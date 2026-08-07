@@ -240,7 +240,7 @@ This connects to Domain 7's guidance: reserve `MODIFY` on production tables **ex
 
 ## Study notes
 
-- [`../../05-cicd/01-git-folders.md`](../../05-cicd/01-git-folders.md) — branches, Commit & Push, PRs
-- [`../../05-cicd/04-variables-overrides.md`](../../05-cicd/04-variables-overrides.md) — precedence, lookups
-- [`../../05-cicd/05-targets-modes.md`](../../05-cicd/05-targets-modes.md) — dev vs. production mode
-- [`../../05-cicd/06-cli-commands.md`](../../05-cicd/06-cli-commands.md) — the full command set
+- [`../../de-associate/05-cicd/01-git-folders.md`](../../de-associate/05-cicd/01-git-folders.md) — branches, Commit & Push, PRs
+- [`../../de-associate/05-cicd/04-variables-overrides.md`](../../de-associate/05-cicd/04-variables-overrides.md) — precedence, lookups
+- [`../../de-associate/05-cicd/05-targets-modes.md`](../../de-associate/05-cicd/05-targets-modes.md) — dev vs. production mode
+- [`../../de-associate/05-cicd/06-cli-commands.md`](../../de-associate/05-cicd/06-cli-commands.md) — the full command set

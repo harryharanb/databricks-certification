@@ -6,13 +6,13 @@
 > objects and **how to build** them — not the internals of the refresh engine.
 >
 > Everything you need for the exam is already in
-> [`../03-transformation/07-gold-layer-objects.md`](../03-transformation/07-gold-layer-objects.md):
+> [`../de-associate/03-transformation/07-gold-layer-objects.md`](../de-associate/03-transformation/07-gold-layer-objects.md):
 > **row tracking is required for incremental refresh**, MVs support **no identity or
 > surrogate keys**, and there is **no time travel**. This page explains *why*.
 >
 > Read it for real work. Don't let it eat study time in a 22%-weighted domain.
 
-**Extends:** [`../03-transformation/07-gold-layer-objects.md`](../03-transformation/07-gold-layer-objects.md) · related: [`../03-transformation/08-data-quality.md`](../03-transformation/08-data-quality.md) (informational constraints), [`../02-ingestion/06-streaming-tables.md`](../02-ingestion/06-streaming-tables.md) (streaming tables), [`../lakehouse/`](../lakehouse/) (working code)
+**Extends:** [`../de-associate/03-transformation/07-gold-layer-objects.md`](../de-associate/03-transformation/07-gold-layer-objects.md) · related: [`../de-associate/03-transformation/08-data-quality.md`](../de-associate/03-transformation/08-data-quality.md) (informational constraints), [`../de-associate/02-ingestion/06-streaming-tables.md`](../de-associate/02-ingestion/06-streaming-tables.md) (streaming tables), [`../lakehouse/`](../lakehouse/) (working code)
 
 ---
 
@@ -62,7 +62,7 @@ It chooses **full recompute** when changes are large — particularly deletes an
 | **Window functions** (`OVER`) | Unsupported sources: **volumes, external locations, foreign Iceberg tables** |
 | Common table expressions (`WITH`) | |
 
-> ⭐ The floating-point one is a genuine trap: `sum(amount)` where `amount` is `DOUBLE` **cannot** be incrementally maintained (floating-point addition isn't associative, so incremental sums would drift). Use `DECIMAL` for money — which the silver-layer casting in `../03-transformation/01-cleaning-silver.md` already does.
+> ⭐ The floating-point one is a genuine trap: `sum(amount)` where `amount` is `DOUBLE` **cannot** be incrementally maintained (floating-point addition isn't associative, so incremental sums would drift). Use `DECIMAL` for money — which the silver-layer casting in `../de-associate/03-transformation/01-cleaning-silver.md` already does.
 
 To check what actually happened, inspect the pipeline **event log** for the refresh — incremental operations appear as plan nodes such as `GROUP_AGGREGATE`.
 
@@ -92,7 +92,7 @@ There is **no uniqueness enforcement anywhere in this path**:
 
 | Mechanism | Reality |
 |---|---|
-| `PRIMARY KEY` / `UNIQUE` constraints | ⭐ **Informational only — NOT enforced** (see `../03-transformation/08-data-quality.md`) |
+| `PRIMARY KEY` / `UNIQUE` constraints | ⭐ **Informational only — NOT enforced** (see `../de-associate/03-transformation/08-data-quality.md`) |
 | Identity columns / surrogate keys on MVs | ⚠️ **Unsupported** |
 | MV refresh logic | Has **no concept of a key at all** |
 
@@ -141,7 +141,7 @@ dp.create_auto_cdc_flow(
 | SCD Type 2 history | Hand-rolled | ✅ `STORED AS SCD TYPE 2` (adds `__START_AT` / `__END_AT`) |
 | Requires | SQL warehouse or pipeline | ⚠️ **A Lakeflow pipeline** (serverless or Pro/Advanced) |
 
-⚠️ `AUTO CDC FROM SNAPSHOT` is **incompatible with expectations** (see `../03-transformation/08-data-quality.md`).
+⚠️ `AUTO CDC FROM SNAPSHOT` is **incompatible with expectations** (see `../de-associate/03-transformation/08-data-quality.md`).
 
 > Managed connectors expose the same idea declaratively via `table_configuration.scd_type: SCD_TYPE_1 | SCD_TYPE_2` — see [`../lakehouse/resources/pipeline-lakeflow-connect.yml`](../lakehouse/resources/pipeline-lakeflow-connect.yml).
 

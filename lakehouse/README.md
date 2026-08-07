@@ -119,10 +119,10 @@ Treat the code as carefully-built and schema-valid, but expect to fix small thin
 
 | Domain | Study notes | Code |
 |---|---|---|
-| 1 · Platform | [`../01-platform/`](../01-platform/) | Serverless constraints noted throughout |
-| 2 · Ingestion | [`../02-ingestion/`](../02-ingestion/) | [`src/ingestion/`](src/ingestion/) |
-| 3 · Transformation | [`../03-transformation/`](../03-transformation/) | `d_pipeline_autoloader.py` (silver/gold) |
-| 4 · Lakeflow Jobs | [`../04-lakeflow-jobs/`](../04-lakeflow-jobs/) | [`resources/job-ingestion.yml`](resources/job-ingestion.yml) |
-| 5 · CI/CD | [`../05-cicd/`](../05-cicd/) | [`databricks.yml`](databricks.yml) · [`docs/PROMOTION-RUNBOOK.md`](docs/PROMOTION-RUNBOOK.md) |
-| 6 · Troubleshooting | [`../06-troubleshooting/`](../06-troubleshooting/) | `verify_counts.py` |
-| 7 · Governance | [`../07-governance/`](../07-governance/) | [`src/setup/bootstrap.sql`](src/setup/bootstrap.sql) grants |
+| 1 · Platform | [`../de-associate/01-platform/`](../de-associate/01-platform/) | Serverless constraints noted throughout |
+| 2 · Ingestion | [`../de-associate/02-ingestion/`](../de-associate/02-ingestion/) | [`src/ingestion/`](src/ingestion/) |
+| 3 · Transformation | [`../de-associate/03-transformation/`](../de-associate/03-transformation/) | `d_pipeline_autoloader.py` (silver/gold) |
+| 4 · Lakeflow Jobs | [`../de-associate/04-lakeflow-jobs/`](../de-associate/04-lakeflow-jobs/) | [`resources/job-ingestion.yml`](resources/job-ingestion.yml) |
+| 5 · CI/CD | [`../de-associate/05-cicd/`](../de-associate/05-cicd/) | [`databricks.yml`](databricks.yml) · [`docs/PROMOTION-RUNBOOK.md`](docs/PROMOTION-RUNBOOK.md) |
+| 6 · Troubleshooting | [`../de-associate/06-troubleshooting/`](../de-associate/06-troubleshooting/) | `verify_counts.py` |
+| 7 · Governance | [`../de-associate/07-governance/`](../de-associate/07-governance/) | [`src/setup/bootstrap.sql`](src/setup/bootstrap.sql) grants |

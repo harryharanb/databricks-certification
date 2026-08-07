@@ -12,7 +12,7 @@ Answers to *"but how does that actually work?"* — the mechanics behind things 
 
 | # | Deep dive | Extends | Answers |
 |---|---|---|---|
-| 1 | [Materialized view incremental refresh](01-mv-incremental-refresh.md) | [`03-transformation/07-gold-layer-objects.md`](../03-transformation/07-gold-layer-objects.md) | The MV definition is just a `SELECT` with no primary key — so how does `TRIGGER ON UPDATE` know what changed? Can it produce duplicates? Can it mimic SCD Type 1? |
+| 1 | [Materialized view incremental refresh](01-mv-incremental-refresh.md) | [`../de-associate/03-transformation/07-gold-layer-objects.md`](../de-associate/03-transformation/07-gold-layer-objects.md) | The MV definition is just a `SELECT` with no primary key — so how does `TRIGGER ON UPDATE` know what changed? Can it produce duplicates? Can it mimic SCD Type 1? |
 
 ## Why these live here and not in the domain folders
 
@@ -31,7 +31,7 @@ Answers to *"but how does that actually work?"* — the mechanics behind things 
 | *"This is exam-relevant nuance"* | **domain folder** |
 | *"This is a cross-cutting mechanism behind several domains"* | ⬅️ **here** |
 
-The distinction that matters: the [serverless JDBC correction](../02-ingestion/08-jdbc-rest.md) was detailed, but it **corrected exam-relevant material** — so it stayed in the domain file. Depth alone doesn't qualify something as a deep dive; being *out of exam scope* does.
+The distinction that matters: the [serverless JDBC correction](../de-associate/02-ingestion/08-jdbc-rest.md) was detailed, but it **corrected exam-relevant material** — so it stayed in the domain file. Depth alone doesn't qualify something as a deep dive; being *out of exam scope* does.
 
 ## Conventions
 

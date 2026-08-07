@@ -41,7 +41,7 @@
 - **C** confuses compute with control plane — the control plane holds the web app, scheduler, and metadata.
 - **D** is not how either plane works.
 
-→ [`01-platform/01-architecture.md`](../01-platform/01-architecture.md)
+→ [`../01-platform/01-architecture.md`](../01-platform/01-architecture.md)
 
 ---
 
@@ -54,7 +54,7 @@
 
 ⭐ **Reflex:** "R" or "RDD" in a scenario → **Dedicated**.
 
-→ [`01-platform/06-access-modes.md`](../01-platform/06-access-modes.md)
+→ [`../01-platform/06-access-modes.md`](../01-platform/06-access-modes.md)
 
 ---
 
@@ -65,7 +65,7 @@ Delta Lake uses **optimistic concurrency control rather than locking**, which el
 - **C** — writes are not serialized through the driver.
 - **D** — there is no `LOCK TABLE` requirement.
 
-→ [`01-platform/03-delta-lake.md`](../01-platform/03-delta-lake.md)
+→ [`../01-platform/03-delta-lake.md`](../01-platform/03-delta-lake.md)
 
 ---
 
@@ -78,7 +78,7 @@ The default is **`addNewColumns`** (when no schema is provided). The new column 
 
 ⭐ This is the single most counter-intuitive Auto Loader behavior.
 
-→ [`02-ingestion/03-schema-evolution.md`](../02-ingestion/03-schema-evolution.md)
+→ [`../02-ingestion/03-schema-evolution.md`](../02-ingestion/03-schema-evolution.md)
 
 ---
 
@@ -89,7 +89,7 @@ The default is **`addNewColumns`** (when no schema is provided). The new column 
 - **C** — schema hints override inferred types; they don't capture unmatched data.
 - **D** — `MSCK REPAIR TABLE` syncs external table metadata.
 
-→ [`02-ingestion/03-schema-evolution.md`](../02-ingestion/03-schema-evolution.md)
+→ [`../02-ingestion/03-schema-evolution.md`](../02-ingestion/03-schema-evolution.md)
 
 ---
 
@@ -100,7 +100,7 @@ The default is **`addNewColumns`** (when no schema is provided). The new column 
 - **C** changes batch sizing, not the discovery mechanism driving LIST calls.
 - **D** — `COPY INTO` suits thousands of files, not millions, and still lists the source.
 
-→ [`02-ingestion/04-file-detection-modes.md`](../02-ingestion/04-file-detection-modes.md)
+→ [`../02-ingestion/04-file-detection-modes.md`](../02-ingestion/04-file-detection-modes.md)
 
 ---
 
@@ -111,7 +111,7 @@ The default is **`addNewColumns`** (when no schema is provided). The new column 
 - **C** — no error is raised.
 - **D** describes Auto Loader's `allowOverwrites = true` behavior, not `COPY INTO`'s default.
 
-→ [`02-ingestion/05-copy-into.md`](../02-ingestion/05-copy-into.md)
+→ [`../02-ingestion/05-copy-into.md`](../02-ingestion/05-copy-into.md)
 
 ---
 
@@ -123,7 +123,7 @@ The **ingestion gateway runs on classic compute** and must run **continuously** 
 
 ⭐ Gateway = classic, pipeline = serverless. Staging is a UC volume purged after 30 days.
 
-→ [`02-ingestion/07-lakeflow-connect.md`](../02-ingestion/07-lakeflow-connect.md)
+→ [`../02-ingestion/07-lakeflow-connect.md`](../02-ingestion/07-lakeflow-connect.md)
 
 ---
 
@@ -136,7 +136,7 @@ Databricks recommends that "**SQL users use streaming tables**" for "a more scal
 
 ⚠️ This changed in the 2026 revision — older material names `COPY INTO` here.
 
-→ [`02-ingestion/06-streaming-tables.md`](../02-ingestion/06-streaming-tables.md)
+→ [`../02-ingestion/06-streaming-tables.md`](../02-ingestion/06-streaming-tables.md)
 
 ---
 
@@ -147,7 +147,7 @@ On serverless, only **`Trigger.AvailableNow()`** and the deprecated `Trigger.Onc
 - **C** — Auto Loader runs fine on serverless.
 - **D** is invented.
 
-→ [`01-platform/08-serverless-limitations.md`](../01-platform/08-serverless-limitations.md)
+→ [`../01-platform/08-serverless-limitations.md`](../01-platform/08-serverless-limitations.md)
 
 ---
 
@@ -156,7 +156,7 @@ Managed **SaaS connectors** handle "authentication, incremental reads, schema ev
 
 - **A**, **C**, **D** all require you to build what the managed connector already provides.
 
-→ [`02-ingestion/07-lakeflow-connect.md`](../02-ingestion/07-lakeflow-connect.md) · [`02-ingestion/10-choosing-ingestion.md`](../02-ingestion/10-choosing-ingestion.md)
+→ [`../02-ingestion/07-lakeflow-connect.md`](../02-ingestion/07-lakeflow-connect.md) · [`../02-ingestion/10-choosing-ingestion.md`](../02-ingestion/10-choosing-ingestion.md)
 
 ---
 
@@ -167,7 +167,7 @@ Managed **SaaS connectors** handle "authentication, incremental reads, schema ev
 - **C** — an Auto Loader option, not a trigger setting.
 - **D** — the table-update-trigger equivalent of cooldown.
 
-→ [`04-lakeflow-jobs/05-triggers-schedules.md`](../04-lakeflow-jobs/05-triggers-schedules.md)
+→ [`../04-lakeflow-jobs/05-triggers-schedules.md`](../04-lakeflow-jobs/05-triggers-schedules.md)
 
 ---
 
@@ -178,7 +178,7 @@ Managed **SaaS connectors** handle "authentication, incremental reads, schema ev
 - **C** — `union()` matches by **position**, not name, and won't error on differing order (that's what `unionByName()` is for).
 - **D** describes an intersection.
 
-→ [`03-transformation/03-joins-unions.md`](../03-transformation/03-joins-unions.md)
+→ [`../03-transformation/03-joins-unions.md`](../03-transformation/03-joins-unions.md)
 
 ---
 
@@ -188,7 +188,7 @@ Managed **SaaS connectors** handle "authentication, incremental reads, schema ev
 - **A** — `posexplode()` adds a position index but has the same NULL behavior.
 - **C**, **D** are unrelated array functions.
 
-→ [`03-transformation/04-columns-rows-arrays.md`](../03-transformation/04-columns-rows-arrays.md)
+→ [`../03-transformation/04-columns-rows-arrays.md`](../03-transformation/04-columns-rows-arrays.md)
 
 ---
 
@@ -199,7 +199,7 @@ Only the **window function approach guarantees which row survives**. `dropDuplic
 - **B** — deduplicates by `order_id` but you can't control which row wins.
 - **D** — including `updated_at` in the subset means different timestamps are treated as distinct rows, so nothing is deduplicated.
 
-→ [`03-transformation/05-dedup-aggregation.md`](../03-transformation/05-dedup-aggregation.md)
+→ [`../03-transformation/05-dedup-aggregation.md`](../03-transformation/05-dedup-aggregation.md)
 
 ---
 
@@ -212,7 +212,7 @@ Only the **window function approach guarantees which row survives**. `dropDuplic
 
 ⭐ The exam objective names this function explicitly.
 
-→ [`03-transformation/05-dedup-aggregation.md`](../03-transformation/05-dedup-aggregation.md)
+→ [`../03-transformation/05-dedup-aggregation.md`](../03-transformation/05-dedup-aggregation.md)
 
 ---
 
@@ -221,7 +221,7 @@ Only the **window function approach guarantees which row survives**. `dropDuplic
 
 - **A** — `describe()` returns count, mean, stddev, min, max only, **no percentiles**. That's the entire distinction.
 
-→ [`03-transformation/05-dedup-aggregation.md`](../03-transformation/05-dedup-aggregation.md)
+→ [`../03-transformation/05-dedup-aggregation.md`](../03-transformation/05-dedup-aggregation.md)
 
 ---
 
@@ -232,14 +232,14 @@ A **materialized view** physically stores query results and refreshes incrementa
 - **C** — streaming tables suit incremental append-only ingestion, not repeated aggregation queries.
 - **D** — session-scoped; not shareable with a dashboard.
 
-→ [`03-transformation/07-gold-layer-objects.md`](../03-transformation/07-gold-layer-objects.md)
+→ [`../03-transformation/07-gold-layer-objects.md`](../03-transformation/07-gold-layer-objects.md)
 
 ---
 
 ### Q19 — B · *Domain 3*
 Creation and refresh "automatically generate serverless pipelines," billed as **serverless Lakeflow pipelines DBUs**, **independent of your SQL warehouse**. The warehouse only coordinates; **cost scales with data volume, not warehouse size**.
 
-→ [`03-transformation/07-gold-layer-objects.md`](../03-transformation/07-gold-layer-objects.md)
+→ [`../03-transformation/07-gold-layer-objects.md`](../03-transformation/07-gold-layer-objects.md)
 
 ---
 
@@ -250,7 +250,7 @@ Creation and refresh "automatically generate serverless pipelines," billed as **
 - **C** — expectations do apply to materialized views (and streaming tables and temporary views).
 - **D** — evaluation order isn't the issue.
 
-→ [`03-transformation/08-data-quality.md`](../03-transformation/08-data-quality.md)
+→ [`../03-transformation/08-data-quality.md`](../03-transformation/08-data-quality.md)
 
 ---
 
@@ -261,7 +261,7 @@ Only **`NOT NULL` and `CHECK`** constraints are **enforced** on Databricks.
 
 ⭐ A frequently tested distinction.
 
-→ [`03-transformation/08-data-quality.md`](../03-transformation/08-data-quality.md)
+→ [`../03-transformation/08-data-quality.md`](../03-transformation/08-data-quality.md)
 
 ---
 
@@ -272,7 +272,7 @@ A **broadcast join** ships a copy of the small table to every executor, so **the
 - **C** — a cross join is a Cartesian product; catastrophic here.
 - **D** — setting the threshold to `-1` **disables** broadcasting, the opposite of what's wanted.
 
-→ [`03-transformation/03-joins-unions.md`](../03-transformation/03-joins-unions.md)
+→ [`../03-transformation/03-joins-unions.md`](../03-transformation/03-joins-unions.md)
 
 ---
 
@@ -281,7 +281,7 @@ A **broadcast join** ships a copy of the small table to every executor, so **the
 
 - **A** — `spark.default.parallelism` applies to the **RDD API**. That's the distinction being tested.
 
-→ [`03-transformation/06-tuning-parameters.md`](../03-transformation/06-tuning-parameters.md)
+→ [`../03-transformation/06-tuning-parameters.md`](../03-transformation/06-tuning-parameters.md)
 
 ---
 
@@ -292,7 +292,7 @@ A **broadcast join** ships a copy of the small table to every executor, so **the
 - **B** — runs *only* on failure.
 - **D** — requires no failures and at least one dependency actually run.
 
-→ [`04-lakeflow-jobs/03-dependencies-dag.md`](../04-lakeflow-jobs/03-dependencies-dag.md)
+→ [`../04-lakeflow-jobs/03-dependencies-dag.md`](../04-lakeflow-jobs/03-dependencies-dag.md)
 
 ---
 
@@ -303,7 +303,7 @@ Unmet **failure-path** conditions (**At least one failed**, **All failed**) mark
 
 ⭐ The asymmetry between `Excluded` and `Upstream failed` is highly testable. Note that `Excluded` also **cascades** downstream.
 
-→ [`04-lakeflow-jobs/03-dependencies-dag.md`](../04-lakeflow-jobs/03-dependencies-dag.md)
+→ [`../04-lakeflow-jobs/03-dependencies-dag.md`](../04-lakeflow-jobs/03-dependencies-dag.md)
 
 ---
 
@@ -313,7 +313,7 @@ Unmet **failure-path** conditions (**At least one failed**, **All failed**) mark
 - **A** — parallelism is supported, just not by default.
 - **C**, **D** are not the cause.
 
-→ [`04-lakeflow-jobs/04-control-flow.md`](../04-lakeflow-jobs/04-control-flow.md)
+→ [`../04-lakeflow-jobs/04-control-flow.md`](../04-lakeflow-jobs/04-control-flow.md)
 
 ---
 
@@ -326,7 +326,7 @@ A **table update trigger with the "all tables" condition** fires only when **all
 
 ⭐ This is objective 4's "pipeline dependencies" case exactly.
 
-→ [`04-lakeflow-jobs/06-choosing-triggers.md`](../04-lakeflow-jobs/06-choosing-triggers.md)
+→ [`../04-lakeflow-jobs/06-choosing-triggers.md`](../04-lakeflow-jobs/06-choosing-triggers.md)
 
 ---
 
@@ -339,7 +339,7 @@ A **table update trigger with the "all tables" condition** fires only when **all
 
 ⭐ The most likely hidden disqualifier in a trigger scenario.
 
-→ [`04-lakeflow-jobs/05-triggers-schedules.md`](../04-lakeflow-jobs/05-triggers-schedules.md)
+→ [`../04-lakeflow-jobs/05-triggers-schedules.md`](../04-lakeflow-jobs/05-triggers-schedules.md)
 
 ---
 
@@ -352,14 +352,14 @@ A **repair run** reruns "only the subset of unsuccessful tasks and any dependent
 
 ⚠️ Repair reruns tasks **from the beginning**, so tasks should be idempotent (overwrite/merge, not append).
 
-→ [`04-lakeflow-jobs/08-monitoring-repair.md`](../04-lakeflow-jobs/08-monitoring-repair.md)
+→ [`../04-lakeflow-jobs/08-monitoring-repair.md`](../04-lakeflow-jobs/08-monitoring-repair.md)
 
 ---
 
 ### Q30 — B · *Domain 4*
 Job success is determined by the outcome of the job's **leaf tasks** (those with no downstream dependencies). So a job can report success overall while an intermediate task failed.
 
-→ [`04-lakeflow-jobs/08-monitoring-repair.md`](../04-lakeflow-jobs/08-monitoring-repair.md)
+→ [`../04-lakeflow-jobs/08-monitoring-repair.md`](../04-lakeflow-jobs/08-monitoring-repair.md)
 
 ---
 
@@ -368,14 +368,14 @@ In **`mode: development`**, "all job schedules and triggers **pause automaticall
 
 Dev mode also prefixes resources with `[dev <user>]`, tags them `dev`, allows concurrent runs, and disables the deployment lock — all designed so dev deployments can't collide or fire unexpectedly.
 
-→ [`05-cicd/05-targets-modes.md`](../05-cicd/05-targets-modes.md)
+→ [`../05-cicd/05-targets-modes.md`](../05-cicd/05-targets-modes.md)
 
 ---
 
 ### Q32 — C · *Domain 5*
 Precedence, highest first: **`--var` CLI flag → `BUNDLE_VAR_` env var → `variable-overrides.json` → per-target → default.**
 
-→ [`05-cicd/04-variables-overrides.md`](../05-cicd/04-variables-overrides.md)
+→ [`../05-cicd/04-variables-overrides.md`](../05-cicd/04-variables-overrides.md)
 
 ---
 
@@ -386,7 +386,7 @@ Precedence, highest first: **`--var` CLI flag → `BUNDLE_VAR_` env var → `var
 - **C** — `run` executes a resource, it doesn't deploy.
 - **D** — `sync` copies files; `--watch` is for interactive development.
 
-→ [`05-cicd/06-cli-commands.md`](../05-cicd/06-cli-commands.md)
+→ [`../05-cicd/06-cli-commands.md`](../05-cicd/06-cli-commands.md)
 
 ---
 
@@ -399,7 +399,7 @@ Precedence, highest first: **`--var` CLI flag → `BUNDLE_VAR_` env var → `var
 
 ⭐ The pattern: every distractor versions *something*, but only bundles version **the resource definitions themselves**.
 
-→ [`05-cicd/02-bundles-intro.md`](../05-cicd/02-bundles-intro.md)
+→ [`../05-cicd/02-bundles-intro.md`](../05-cicd/02-bundles-intro.md)
 
 ---
 
@@ -408,7 +408,7 @@ Databricks states that "**only one user performs Git operations on each Git fold
 
 The reason: switching branches changes the files underneath everyone sharing the folder.
 
-→ [`05-cicd/01-git-folders.md`](../05-cicd/01-git-folders.md)
+→ [`../05-cicd/01-git-folders.md`](../05-cicd/01-git-folders.md)
 
 ---
 
@@ -419,7 +419,7 @@ Max shuffle read (5 GB) vastly exceeding median (400 MB), plus one task at 10 mi
 - **C** — ⭐ **backwards**: fewer partitions makes each bigger, worsening skew and spill.
 - **D** — ⭐ **right technique, wrong first move**: salting works, but AQE already does this automatically. Verify the built-in feature before hand-rolling.
 
-→ [`06-troubleshooting/03-skew-shuffle-spill.md`](../06-troubleshooting/03-skew-shuffle-spill.md)
+→ [`../06-troubleshooting/03-skew-shuffle-spill.md`](../06-troubleshooting/03-skew-shuffle-spill.md)
 
 ---
 
@@ -430,7 +430,7 @@ Spill means partitions **didn't fit in executor memory**. **More partitions = sm
 - **C** — AQE helps; disabling it hurts.
 - **D** — broadcast thresholds are unrelated to spill.
 
-→ [`06-troubleshooting/03-skew-shuffle-spill.md`](../06-troubleshooting/03-skew-shuffle-spill.md)
+→ [`../06-troubleshooting/03-skew-shuffle-spill.md`](../06-troubleshooting/03-skew-shuffle-spill.md)
 
 ---
 
@@ -440,7 +440,7 @@ Spill means partitions **didn't fit in executor memory**. **More partitions = sm
 - **A** — Z-ORDER is superseded by liquid clustering and is incompatible with it.
 - **C**, **D** perpetuate a partitioning approach that's already failing.
 
-→ [`06-troubleshooting/04-liquid-clustering.md`](../06-troubleshooting/04-liquid-clustering.md)
+→ [`../06-troubleshooting/04-liquid-clustering.md`](../06-troubleshooting/04-liquid-clustering.md)
 
 ---
 
@@ -450,7 +450,7 @@ Spill means partitions **didn't fit in executor memory**. **More partitions = sm
 - **A** — ⭐ **more workers don't help a driver OOM**; the driver is a single node.
 - **B**, **D** address executor-side problems.
 
-→ [`06-troubleshooting/06-cluster-diagnostics.md`](../06-troubleshooting/06-cluster-diagnostics.md)
+→ [`../06-troubleshooting/06-cluster-diagnostics.md`](../06-troubleshooting/06-cluster-diagnostics.md)
 
 ---
 
@@ -462,7 +462,7 @@ For an **external** table, "Unity Catalog removes the table metadata but **does 
 
 ⭐ The single most testable managed-vs-external fact.
 
-→ [`07-governance/01-managed-vs-external.md`](../07-governance/01-managed-vs-external.md)
+→ [`../07-governance/01-managed-vs-external.md`](../07-governance/01-managed-vs-external.md)
 
 ---
 
@@ -473,14 +473,14 @@ For an **external** table, "Unity Catalog removes the table metadata but **does 
 - **C** — possible in theory, but the missing `USE` chain is the overwhelmingly common cause.
 - **D** — `SELECT` is granted on the object, not the metastore.
 
-→ [`07-governance/03-security-hierarchy.md`](../07-governance/03-security-hierarchy.md)
+→ [`../07-governance/03-security-hierarchy.md`](../07-governance/03-security-hierarchy.md)
 
 ---
 
 ### Q42 — A · *Domain 7*
 **`ALL PRIVILEGES` deliberately excludes `MANAGE`** (along with `EXTERNAL USE SCHEMA` and `EXTERNAL USE LOCATION`) "to prevent unintended escalation." `MANAGE` — which controls privileges, transfers ownership, and deletes objects — must be granted explicitly.
 
-→ [`07-governance/04-privileges.md`](../07-governance/04-privileges.md)
+→ [`../07-governance/04-privileges.md`](../07-governance/04-privileges.md)
 
 ---
 
@@ -491,7 +491,7 @@ A **column mask** is a SQL UDF that "takes the column value as input and returns
 - **C** — `CHECK` constraints validate writes, not read visibility.
 - **D** — blunt: it removes access to the whole table.
 
-→ [`07-governance/06-row-column-security.md`](../07-governance/06-row-column-security.md)
+→ [`../07-governance/06-row-column-security.md`](../07-governance/06-row-column-security.md)
 
 ---
 
@@ -501,7 +501,7 @@ A **column mask** is a SQL UDF that "takes the column value as input and returns
 - **A**, **B** return the identity, not group membership.
 - **D** is invented.
 
-→ [`07-governance/06-row-column-security.md`](../07-governance/06-row-column-security.md)
+→ [`../07-governance/06-row-column-security.md`](../07-governance/06-row-column-security.md)
 
 ---
 
@@ -514,7 +514,7 @@ A **column mask** is a SQL UDF that "takes the column value as input and returns
 
 ⭐ Databricks explicitly **recommends ABAC** over table-level row filters and column masks.
 
-→ [`07-governance/07-abac-policies.md`](../07-governance/07-abac-policies.md)
+→ [`../07-governance/07-abac-policies.md`](../07-governance/07-abac-policies.md)
 
 ---
 
