@@ -306,6 +306,16 @@ Every domain folder follows the same shape: numbered topic files → `CHEATSHEET
 
 [Platform](01-platform/CHEATSHEET.md) · [Ingestion](02-ingestion/CHEATSHEET.md) · [Transformation](03-transformation/CHEATSHEET.md) · [Lakeflow Jobs](04-lakeflow-jobs/CHEATSHEET.md) · [CI/CD](05-cicd/CHEATSHEET.md) · [Troubleshooting](06-troubleshooting/CHEATSHEET.md) · [Governance](07-governance/CHEATSHEET.md)
 
+### Deep dives — `deep-dives/`
+
+[`deep-dives/`](deep-dives/) holds *"but how does that actually work?"* answers — mechanics behind things the study notes state as facts.
+
+⚠️ **None of it is required for the exam.** The domain folders are exam-scoped and stay **complete without these pages**; deep dives are additive, never load-bearing. They live outside the domain folders because they're usually cross-cutting, and because engine internals dilute a folder whose contract is *"what you need for N% of the exam."*
+
+| # | Deep dive | Extends |
+|---|---|---|
+| 1 | [MV incremental refresh](deep-dives/01-mv-incremental-refresh.md) — row tracking, Enzyme, duplicates, SCD Type 1 | Domain 3 |
+
 ### Runnable code — `lakehouse/`
 
 [`lakehouse/`](lakehouse/) is a **single Databricks bundle project** holding working code for every ingestion pattern, plus the CI/CD machinery that promotes it dev → test → prod. It grows as later domains are covered.

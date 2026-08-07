@@ -211,3 +211,14 @@ All live in the three-tier hierarchy: **Catalog → Schema → object**. **Manag
 - ⚠️ MVs: **no time travel, no CLONE, no identity/surrogate keys, no CDF reads**; **seconds/minutes, not milliseconds**
 - Streaming table: **`STREAM` keyword mandatory**; definition changes need a **`FULL` refresh**
 - **Volumes hold non-tabular data**
+
+---
+
+## Going deeper
+
+> 📎 **How incremental refresh actually detects changes** (row tracking, the Enzyme
+> cost model), whether MVs can produce **duplicates** with logical keys, and using
+> MVs as **SCD Type 1** tables →
+> [`../deep-dives/01-mv-incremental-refresh.md`](../deep-dives/01-mv-incremental-refresh.md)
+>
+> Not required for the exam — the exam-relevant facts are all above.
