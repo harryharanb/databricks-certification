@@ -218,9 +218,31 @@ Flags that matter:
 
 ## Part 6 — Authentication
 
-**Use a service principal, not user credentials.** Better still, **workload identity federation**, which "eliminates the need for Databricks secrets" — the most secure option available.
+**Use a service principal, not user credentials.** Better still, **workload identity federation** — GitHub mints a short-lived OIDC token, the CLI exchanges it for a Databricks OAuth token, and **no long-lived secret is ever stored**. Databricks says it "eliminates the need to manage and rotate Databricks secrets such as personal access tokens and Databricks OAuth client secrets."
 
-This connects to Domain 7's guidance: reserve `MODIFY` on production tables **exclusively for service principals**, not users. The same principal that deploys should be the one that owns and writes.
+That's what [`../ci/github-actions-deploy.yml`](../ci/github-actions-deploy.yml) now uses:
+
+```yaml
+permissions:
+  id-token: write            # lets GitHub mint the OIDC token
+env:
+  DATABRICKS_AUTH_TYPE: github-oidc
+  DATABRICKS_HOST:      ...
+  DATABRICKS_CLIENT_ID: ...  # no DATABRICKS_CLIENT_SECRET
+```
+
+### ⭐ Use separate principals for deploying and for writing data
+
+This connects to Domain 7's guidance that `MODIFY` on production tables belongs **exclusively to service principals**, not users — but go one step further and split the automation identities too:
+
+| Principal | Does | Gets |
+|---|---|---|
+| **CI/CD** (one per environment) | Deploys jobs, pipelines, schemas | `CAN MANAGE` on resources · ⚠️ **no `MODIFY` on any table** |
+| **ETL** (one per medallion layer) | Runs the pipelines, writes the data | `MODIFY` on its own layer, `SELECT` upstream · set via `run_as` |
+
+A compromised CI/CD principal can then redeploy your pipelines — bad — but cannot silently rewrite the gold layer. Keeping deploy rights and data rights in different principals means one breach doesn't hand over both.
+
+> Full persona breakdown, auth-method comparison and provisioning sequence: [`../../deep-dives/02-auth-and-access.md`](../../deep-dives/02-auth-and-access.md)
 
 ---
 

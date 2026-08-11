@@ -110,6 +110,12 @@ export SF_CLIENT_SECRET=$(...)
 
 The script uses **get → update, else create**, so it's safe to run on every CI execution.
 
+### How the script authenticates to Databricks
+
+It doesn't handle Databricks credentials itself — it shells out to `databricks connections …` and inherits whatever the CLI is already configured with. In CI that's **workload identity federation** (`DATABRICKS_AUTH_TYPE: github-oidc`), so **no Databricks secret is needed** for the script to run; locally it's your `databricks auth login` profile.
+
+The `SF_*` / `MSSQL_*` variables it *does* need are **source-system** credentials — Salesforce and SQL Server. Federation removes the Databricks secret, not those. See [`../../deep-dives/02-auth-and-access.md`](../../deep-dives/02-auth-and-access.md).
+
 ### Terraform, for prod
 
 Production connections hold real credentials and change rarely — they deserve state management and drift detection:

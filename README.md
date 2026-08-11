@@ -83,6 +83,7 @@ Answers to *"but how does that actually work?"* — the mechanics behind facts t
 | # | Deep dive | Answers |
 |---|---|---|
 | 1 | [MV incremental refresh](deep-dives/01-mv-incremental-refresh.md) | An MV definition is just a `SELECT` with no primary key — so how does `TRIGGER ON UPDATE` know what changed? Can it produce duplicates? Can it mimic SCD Type 1? |
+| 2 | [Authentication & access](deep-dives/02-auth-and-access.md) | Which auth method for whom — OAuth federation, M2M, U2M, PATs — and what to actually grant a platform admin, workspace admin, data engineer, ops user, and service principal. |
 
 They live outside the certification folders because they're usually **cross-cutting** (the MV one touches three domains and the code), and because engine internals dilute a folder whose contract is *"what you need for N% of the exam."*
 

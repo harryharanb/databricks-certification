@@ -13,6 +13,7 @@ Answers to *"but how does that actually work?"* — the mechanics behind things 
 | # | Deep dive | Extends | Answers |
 |---|---|---|---|
 | 1 | [Materialized view incremental refresh](01-mv-incremental-refresh.md) | [`../de-associate/03-transformation/07-gold-layer-objects.md`](../de-associate/03-transformation/07-gold-layer-objects.md) | The MV definition is just a `SELECT` with no primary key — so how does `TRIGGER ON UPDATE` know what changed? Can it produce duplicates? Can it mimic SCD Type 1? |
+| 2 | [Authentication & access](02-auth-and-access.md) | [`../de-associate/07-governance/`](../de-associate/07-governance/) · [`../de-associate/05-cicd/`](../de-associate/05-cicd/) | Which auth method for whom (OAuth federation / M2M / U2M / PAT), and what to actually grant a platform admin, workspace admin, data engineer, ops user, and service principal. |
 
 ## Why these live here and not in the domain folders
 

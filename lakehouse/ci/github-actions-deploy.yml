@@ -4,13 +4,43 @@
 # !! THIS FILE IS DELIBERATELY *NOT* IN .github/workflows/ !!
 #
 # This is a study repository. An active workflow here would fire on every push,
-# fail for lack of secrets, and email you failure notices for a pipeline that
-# was never meant to run.
+# fail for lack of configuration, and email you failure notices for a pipeline
+# that was never meant to run.
 #
-# To actually use it in a real project:
+# To use it in a real project:
 #   mkdir -p .github/workflows
 #   cp lakehouse/ci/github-actions-deploy.yml .github/workflows/deploy.yml
-#   ...then set the secrets listed under "Required secrets" below.
+#   ...then complete the one-time federation setup below.
+#
+# -----------------------------------------------------------------------------
+# AUTHENTICATION: workload identity federation — no stored secrets
+#
+# Databricks recommends OAuth token federation because it "eliminates the need
+# to manage and rotate Databricks secrets such as personal access tokens and
+# Databricks OAuth client secrets." GitHub mints a short-lived OIDC token, the
+# Databricks CLI exchanges it for an OAuth token, and nothing long-lived is
+# ever stored in GitHub.
+#
+# ONE-TIME SETUP, per environment. Create a federation policy binding a
+# service principal to this repo + environment:
+#
+#   databricks account service-principal-federation-policy create <sp-id> --json '{
+#     "oidc_policy": {
+#       "issuer":    "https://token.actions.githubusercontent.com",
+#       "audiences": ["<databricks-account-id>"],
+#       "subject":   "repo:my-org/my-repo:environment:prod"
+#     }
+#   }'
+#
+# Databricks recommends binding to ENVIRONMENT rather than branch: a branch
+# policy trusts anyone who can push that branch, whereas an environment can
+# additionally require reviewer approval. The `environment:` key on the deploy
+# job below is what produces the matching `...:environment:<target>` subject.
+#
+# Use ONE SERVICE PRINCIPAL PER ENVIRONMENT (sp-cicd-dev / -test / -prod).
+# A single shared principal means every dev-branch run holds prod credentials.
+#
+# Full treatment: ../../deep-dives/02-auth-and-access.md
 # =============================================================================
 
 name: Deploy lakehouse bundle
@@ -23,23 +53,21 @@ on:
     branches: [main]
     paths: ['lakehouse/**']
 
-# -----------------------------------------------------------------------------
-# Required secrets / variables
-#
-#   DATABRICKS_HOST            https://<workspace>.cloud.databricks.com
-#   DATABRICKS_CLIENT_ID       service principal applicationId
-#   DATABRICKS_CLIENT_SECRET   service principal OAuth secret
-#
-# Databricks recommends SERVICE PRINCIPALS rather than user credentials for
-# CI/CD -- and, better still, WORKLOAD IDENTITY FEDERATION, which removes the
-# need for Databricks secrets entirely. With federation you drop
-# CLIENT_ID/CLIENT_SECRET and authenticate via the GitHub OIDC token, using the
-# `permissions: id-token: write` block below.
-# -----------------------------------------------------------------------------
-
+# id-token: write is what allows GitHub to mint the OIDC token.
+# Without it, federation fails with a confusing credential error.
 permissions:
   contents: read
-  id-token: write        # required for workload identity federation
+  id-token: write
+
+env:
+  # github-oidc tells the CLI to fetch a workload identity token and exchange
+  # it. Note what is ABSENT: DATABRICKS_CLIENT_SECRET.
+  DATABRICKS_AUTH_TYPE: github-oidc
+  DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
+  DATABRICKS_CLIENT_ID: ${{ vars.DATABRICKS_CLIENT_ID }}
+  # These are repository/environment VARIABLES, not secrets -- neither a
+  # workspace URL nor a service principal applicationId is confidential, and
+  # with federation there is no secret to pair them with.
 
 jobs:
   # ---------------------------------------------------------------------------
@@ -48,6 +76,7 @@ jobs:
   validate:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    environment: dev
     defaults:
       run:
         working-directory: ./lakehouse
@@ -59,26 +88,14 @@ jobs:
       # before anything touches a workspace.
       - name: Validate dev target
         run: databricks bundle validate --target dev
-        env:
-          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
-          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
-          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
 
       - name: Validate prod target
         run: databricks bundle validate --target prod
-        env:
-          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
-          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
-          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
 
       # Shows exactly which resources would be created, updated or deleted.
-      # Post this into the PR so reviewers see the blast radius.
+      # Worth surfacing in the PR so reviewers see the blast radius.
       - name: Plan (preview only, no changes)
         run: databricks bundle plan --target prod
-        env:
-          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
-          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
-          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
 
   # ---------------------------------------------------------------------------
   # On merge to main: dev -> test -> prod
@@ -93,7 +110,11 @@ jobs:
       max-parallel: 1          # strictly sequential promotion
       matrix:
         target: [dev, test, prod]
-    environment: ${{ matrix.target }}     # lets you require approval for prod
+    # Drives BOTH the federation policy subject
+    # (repo:org/repo:environment:<target>) and GitHub's own approval gates.
+    # Set DATABRICKS_HOST and DATABRICKS_CLIENT_ID per environment so each
+    # target authenticates as its own service principal.
+    environment: ${{ matrix.target }}
     steps:
       - uses: actions/checkout@v4
       - uses: databricks/setup-cli@main
@@ -103,22 +124,21 @@ jobs:
       #
       # `connections` is NOT a bundle resource type -- verified against
       # bundle/schema/jsonschema.json in databricks/cli (33 types, none of
-      # them connections). So UC connections used by Lakeflow Connect and UC
-      # JDBC must be created OUTSIDE `bundle deploy`.
+      # them connections). UC connections used by Lakeflow Connect and UC
+      # JDBC must therefore be created OUTSIDE `bundle deploy`.
+      #
+      # ORDER MATTERS: this must succeed first, because a pipeline whose
+      # connection_name does not resolve will fail to deploy.
       #
       # This CLI step is the dev/test answer. For prod, Terraform
       # (databricks_connection) is the better fit -- see
-      # docs/PROMOTION-RUNBOOK.md for the full comparison.
+      # docs/PROMOTION-RUNBOOK.md for the comparison.
       # ---------------------------------------------------------------------
-      # ORDER MATTERS: this must succeed before `bundle deploy`, because a
-      # pipeline whose connection_name does not resolve will fail to deploy.
       - name: Ensure UC connections exist
         run: ./connections/bootstrap-connections.sh ${{ matrix.target }}
         env:
-          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
-          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
-          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
-          # Source credentials — from your secret store, never from Git.
+          # Source-system credentials still come from the secret store --
+          # federation removes the DATABRICKS secret, not the Salesforce one.
           SF_HOST: ${{ secrets.SF_HOST }}
           SF_CLIENT_ID: ${{ secrets.SF_CLIENT_ID }}
           SF_CLIENT_SECRET: ${{ secrets.SF_CLIENT_SECRET }}
@@ -129,25 +149,36 @@ jobs:
 
       - name: Validate
         run: databricks bundle validate --target ${{ matrix.target }}
-        env:
-          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
-          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
-          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
 
       # --auto-approve is REQUIRED in CI -- there is nobody to answer an
       # interactive confirmation prompt.
       - name: Deploy
         run: databricks bundle deploy --target ${{ matrix.target }} --auto-approve
-        env:
-          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
-          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
-          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
 
       # Smoke-test dev only. Never auto-run a prod job from CI.
       - name: Smoke test (dev only)
         if: matrix.target == 'dev'
         run: databricks bundle run ingestion_lab --target dev
-        env:
-          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
-          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
-          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+
+# =============================================================================
+# FALLBACK: OAuth M2M, for CI platforms without OIDC
+#
+# If your platform cannot issue OIDC tokens, authenticate with a service
+# principal client ID and secret instead. Replace the `env:` block above with:
+#
+#   env:
+#     DATABRICKS_HOST:          ${{ vars.DATABRICKS_HOST }}
+#     DATABRICKS_CLIENT_ID:     ${{ vars.DATABRICKS_CLIENT_ID }}
+#     DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+#
+# ...and drop `id-token: write` from permissions, since nothing mints a token.
+#
+# Trade-offs you are accepting:
+#   * a long-lived secret in the CI secret store (max 730 days)
+#   * a maximum of 5 OAuth secrets per service principal
+#   * the secret is shown ONCE at creation
+#   * rotation becomes a calendar item somebody has to own
+#
+# ⚠️ Do NOT fall back to a personal access token. PATs are auto-revoked after
+# 90 days of non-use, and Databricks recommends OAuth over PATs outright.
+# =============================================================================
