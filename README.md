@@ -9,7 +9,8 @@ Two things live here, and they're deliberately separate:
 
 ```
 .
-├── de-associate/     ← Data Engineer Associate (May 2026 exam)
+├── de-associate/     ← Data Engineer Associate (May 2026 exam)      } tracks
+├── de-professional/  ← Data Engineer Professional (July 2026 exam)  }
 ├── lakehouse/        ← runnable Databricks bundle project      } shared
 ├── deep-dives/       ← "how does that actually work?"          } across tracks
 └── README.md         ← you are here
@@ -37,7 +38,25 @@ Every domain folder has the same shape: **numbered topic files → `CHEATSHEET.m
 **Straight to the cheat sheets** (the whole exam in ~35 minutes):
 [Platform](de-associate/01-platform/CHEATSHEET.md) · [Ingestion](de-associate/02-ingestion/CHEATSHEET.md) · [Transformation](de-associate/03-transformation/CHEATSHEET.md) · [Lakeflow Jobs](de-associate/04-lakeflow-jobs/CHEATSHEET.md) · [CI/CD](de-associate/05-cicd/CHEATSHEET.md) · [Troubleshooting](de-associate/06-troubleshooting/CHEATSHEET.md) · [Governance](de-associate/07-governance/CHEATSHEET.md)
 
-*Future tracks (Data Engineer Professional, Data Analyst, …) get their own sibling folder.*
+---
+
+## 🎓 [`de-professional/`](de-professional/) — Data Engineer Professional
+
+A **delta over the Associate**, built against the official guide (**exam version July 3, 2026**). Only what the Professional exam *adds* is written here; everything shared links back to `de-associate/`.
+
+| | |
+|---|---|
+| **Exam** | **59** questions · **120** minutes · **10** sections · ~1 year experience |
+| ⚠️ **Weightings** | **None published** — unlike the Associate. Prioritise by volume of new material |
+| **Objectives** | 38 total — **27 new**, 11 already covered |
+
+**→ [`00-DELTA-MAP.md`](de-professional/00-DELTA-MAP.md)** is the place to start: every objective marked *new* or *already covered*, with a destination. It's how you avoid re-reading what you know.
+
+⭐ **Biggest change:** Delta Sharing and Lakehouse Federation were **removed from the Associate** in May 2026 and are **core Professional content**. They moved up a level rather than disappearing.
+
+Entirely new sections: **§4 Sharing & Federation** · **§10 Data Modeling**. Mostly new: **§1 Python & testing** · **§5 Monitoring** · **§7 Security & compliance**.
+
+*Further tracks (Data Analyst, ML, …) get their own sibling folder.*
 
 ---
 
