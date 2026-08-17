@@ -273,10 +273,17 @@ One folder per domain; inside it, **one file per topic**, plus a cheat sheet and
 │   ├── 07-abac-policies.md          # ⭐ governed tags, centralized policies
 │   ├── CHEATSHEET.md
 │   └── SELF-CHECK.md                # 58 questions + answers
+├── notebooks/             # ⭐ runnable syntax reference
+│   ├── pyspark-reference.py         # every PySpark command, commented
+│   └── sql-reference.sql            # every SQL statement, commented
 └── practice-exam/         # 2 mock exams + answer keys + wrong-answer log
 ```
 
 Every domain folder follows the same shape: numbered topic files → `CHEATSHEET.md` → `SELF-CHECK.md`.
+
+### ⭐ Runnable syntax reference
+
+The domain folders explain **concepts**; [`notebooks/`](notebooks/) is the **syntax** — two self-contained notebooks covering every PySpark command and SQL statement the exam touches, with a comment on each explaining what it does. Run them top to bottom; they create their own sample data.
 
 ---
 
