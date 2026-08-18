@@ -2,11 +2,13 @@
 
 Answers to *"but how does that actually work?"* — the mechanics behind things the study notes state as facts.
 
-> ### 📎 None of this is required for the exam
+> ### 📎 Nothing here is *required* for the exam
 >
 > The seven domain folders are **exam-scoped**: they cover what the objectives ask for, at the depth the objectives ask for. This folder is deliberately **outside** that scope.
 >
 > **Every domain file remains complete for exam purposes without these pages.** Deep dives are additive, never load-bearing.
+>
+> ⚠️ **One exception to be aware of:** deep dive 3 is a *reference* that spans both tracks, so its early sections restate Associate material rather than going beyond it. Its banner marks which sections are exam scope and which aren't.
 
 ## Index
 
@@ -14,6 +16,7 @@ Answers to *"but how does that actually work?"* — the mechanics behind things 
 |---|---|---|---|
 | 1 | [Materialized view incremental refresh](01-mv-incremental-refresh.md) | [`../de-associate/03-transformation/07-gold-layer-objects.md`](../de-associate/03-transformation/07-gold-layer-objects.md) | The MV definition is just a `SELECT` with no primary key — so how does `TRIGGER ON UPDATE` know what changed? Can it produce duplicates? Can it mimic SCD Type 1? |
 | 2 | [Authentication & access](02-auth-and-access.md) | [`../de-associate/07-governance/`](../de-associate/07-governance/) · [`../de-associate/05-cicd/`](../de-associate/05-cicd/) | Which auth method for whom (OAuth federation / M2M / U2M / PAT), and what to actually grant a platform admin, workspace admin, data engineer, ops user, and service principal. |
+| 3 | [Read/write APIs & merge targets](03-read-write-apis-and-merge-targets.md) | [`../de-associate/02-ingestion/`](../de-associate/02-ingestion/) · [`../de-professional/01-python-and-testing/04-auto-cdc.md`](../de-professional/01-python-and-testing/04-auto-cdc.md) | `spark.read` / `readStream` / `write` / `writeStream` across files, tables, Kafka, JDBC and Auto Loader — why `cloudFiles` is a source and never a sink, and whether a streaming target is always append-only. Ends at `AUTO CDC`, soft deletes and SCD Type 1. |
 
 ## Why these live here and not in the domain folders
 
