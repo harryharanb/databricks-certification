@@ -9,6 +9,8 @@ Preparation for the **Databricks Certified Data Engineer Professional** exam, ba
 > **Overlap topics link back to the Associate notes.** New topics are written in full, to the same depth.
 >
 > ⭐ **Start with [`00-DELTA-MAP.md`](00-DELTA-MAP.md)** — every objective from the guide, marked *new* or *already covered*, with a destination. It's how you avoid re-reading what you know.
+>
+> ⭐ **Then keep [`notebooks/professional-reference.py`](notebooks/professional-reference.py) open while you read** — 144 runnable cells covering every Professional-only topic, one comment per command.
 
 ---
 
