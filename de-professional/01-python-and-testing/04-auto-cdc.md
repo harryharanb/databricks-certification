@@ -31,14 +31,20 @@ Without it, keeping a dimension current means hand-writing a `MERGE` with window
 
 ## Syntax ⭐
 
+⚠️ **`AUTO CDC INTO` is never a standalone statement — it must be the body of a `CREATE FLOW ... AS` statement**, against a target created empty first:
+
 ```sql
-AUTO CDC INTO dim_customer
+CREATE OR REFRESH STREAMING TABLE dim_customer;
+
+CREATE FLOW dim_customer_cdc AS AUTO CDC INTO dim_customer
 FROM stream(customer_changes)
 KEYS (customer_id)
-SEQUENCE BY updated_at
 APPLY AS DELETE WHEN operation = 'DELETE'
+SEQUENCE BY updated_at
 STORED AS SCD TYPE 2;
 ```
+
+⚠️ **Clause order is fixed, not stylistic** — per the SQL grammar reference (`ldp-sql-ref-apply-changes-into`): `KEYS` → `[IGNORE NULL UPDATES]` → `[APPLY AS DELETE WHEN]` / `[APPLY AS TRUNCATE WHEN]` → `SEQUENCE BY` → `[COLUMNS]` → `[STORED AS]` → `[TRACK HISTORY ON]`. **`APPLY AS DELETE WHEN` comes *before* `SEQUENCE BY`**, not after — reversing them is a real parse error, not just an unconventional read.
 
 ```python
 from pyspark import pipelines as dp
@@ -53,14 +59,14 @@ dp.create_auto_cdc_flow(
 )
 ```
 
-### The clauses
+### The clauses, in required order
 
-| Clause | Purpose |
-|---|---|
-| ⭐ **`KEYS`** | Which columns **identify a unique record**. The business key |
-| ⭐ **`SEQUENCE BY`** | **Orders changes chronologically.** Multiple columns via `SEQUENCE BY STRUCT(ts_col, id_col)` |
-| **`APPLY AS DELETE WHEN`** | Condition marking a record for **deletion** based on the source operation |
-| ⭐ **`STORED AS SCD TYPE 1 \| 2`** | Overwrite vs. version |
+| Order | Clause | Purpose |
+|---|---|---|
+| 1 | ⭐ **`KEYS`** | Which columns **identify a unique record**. The business key |
+| 2 | **`APPLY AS DELETE WHEN`** | Condition marking a record for **deletion** based on the source operation — ⚠️ **must precede `SEQUENCE BY`** |
+| 3 | ⭐ **`SEQUENCE BY`** | **Orders changes chronologically.** Multiple columns via `SEQUENCE BY STRUCT(ts_col, id_col)` |
+| 4 | ⭐ **`STORED AS SCD TYPE 1 \| 2`** | Overwrite vs. version |
 
 ---
 
@@ -139,7 +145,8 @@ Without an explicit sequencing column, "latest" means "whatever landed last" —
 
 - ⭐ **`AUTO CDC` = formerly `APPLY CHANGES`**; automates **SCD Type 1 and Type 2**
 - Two APIs: **`AUTO CDC`** (change feed, **SQL + Python**) and ⭐ **`AUTO CDC FROM SNAPSHOT`** (⚠️ **Python only**)
-- Clauses: ⭐ **`KEYS`** · ⭐ **`SEQUENCE BY`** · **`APPLY AS DELETE WHEN`** · **`STORED AS SCD TYPE 1|2`**
+- ⚠️⭐ **`AUTO CDC INTO` is not a standalone statement** — it's always the body of `CREATE FLOW <name> AS ...`, against a target created empty with `CREATE OR REFRESH STREAMING TABLE` first
+- Clauses, **in required order**: ⭐ **`KEYS`** → **`APPLY AS DELETE WHEN`** → ⭐ **`SEQUENCE BY`** → **`STORED AS SCD TYPE 1|2`** — ⚠️ reversing `APPLY AS DELETE WHEN` and `SEQUENCE BY` is a parse error, not a style choice
 - ⭐ **Type 1 overwrites; Type 2 versions** and adds **`__START_AT` / `__END_AT`**
 - ⭐ **`__END_AT IS NULL` identifies the current row**
 - ⭐ **`SEQUENCE BY` handles out-of-order CDC events** — without it "latest" is just "last arrived"

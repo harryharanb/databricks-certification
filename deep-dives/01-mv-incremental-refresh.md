@@ -115,12 +115,16 @@ The query above **does** give SCD Type 1 semantics — one current row per key, 
 `AUTO CDC` (formerly `APPLY CHANGES INTO`) exists to "automate the complexity of computing **slowly changing dimensions (SCD) Type 1 and Type 2** from either a CDC feed or database snapshots."
 
 ```sql
-AUTO CDC INTO target_table
+CREATE OR REFRESH STREAMING TABLE target_table;
+
+CREATE FLOW target_table_cdc AS AUTO CDC INTO target_table
 FROM stream(source)
 KEYS (customer_id)          -- ⭐ an explicit logical key — what MVs lack
 SEQUENCE BY updated_at      -- ⭐ handles out-of-order events
 STORED AS SCD TYPE 1        -- or SCD TYPE 2 for full history
 ```
+
+⚠️ `AUTO CDC INTO` is never standalone — always the body of `CREATE FLOW <name> AS ...` against an empty target. See [`../de-professional/01-python-and-testing/04-auto-cdc.md`](../de-professional/01-python-and-testing/04-auto-cdc.md).
 
 ```python
 dp.create_auto_cdc_flow(

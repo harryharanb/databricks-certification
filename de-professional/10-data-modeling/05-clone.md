@@ -137,3 +137,14 @@ Why the alternatives lose:
 - Syntax supports **`VERSION AS OF`** and **`TIMESTAMP AS OF`**
 - Deep for **archiving and ML reproducibility**; shallow for **experimentation**
 - ⭐⭐ **For a filtered or renamed view of *live* data, use a VIEW — not a clone** (sample Q8)
+
+---
+
+## Going deeper
+
+> 📎 **Deep clone as the data-replication primitive for cross-region disaster
+> recovery** — why shallow clone is disqualified, what else has to replicate
+> alongside the data, and DR prep time vs. the actual failover sequence →
+> [`../../deep-dives/06-disaster-recovery.md`](../../deep-dives/06-disaster-recovery.md)
+>
+> Not required for the exam — the exam-relevant facts are all above.

@@ -141,7 +141,7 @@
 6. **`pd.Series → pd.Series`.** It processes a **batch at a time via Apache Arrow** instead of row by row.
 7. ⭐ **Photon does not accelerate UDFs — it falls back to the Spark runtime**, dropping the whole stage.
 8. **1 GB memory limit** and **no internet access**.
-9. **`KEYS`** (unique record identity) · **`SEQUENCE BY`** (chronological ordering) · **`APPLY AS DELETE WHEN`** (deletion condition) · **`STORED AS SCD TYPE 1|2`**.
+9. **`KEYS`** (unique record identity) · **`APPLY AS DELETE WHEN`** (deletion condition) · **`SEQUENCE BY`** (chronological ordering) · **`STORED AS SCD TYPE 1|2`** — in that order; `APPLY AS DELETE WHEN` must precede `SEQUENCE BY` or it's a parse error.
 10. ⭐ **`AUTO CDC FROM SNAPSHOT`**.
 11. **`__START_AT`** and **`__END_AT`**. Current row = ⭐ **`__END_AT IS NULL`**.
 12. ⭐ **CDC feeds arrive out of order.** Without explicit sequencing, "latest" means "last arrived" — which is wrong and hard to detect.

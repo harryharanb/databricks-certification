@@ -103,7 +103,8 @@ Answers to *"but how does that actually work?"* — the mechanics behind facts t
 |---|---|---|
 | 1 | [MV incremental refresh](deep-dives/01-mv-incremental-refresh.md) | An MV definition is just a `SELECT` with no primary key — so how does `TRIGGER ON UPDATE` know what changed? Can it produce duplicates? Can it mimic SCD Type 1? |
 | 2 | [Authentication & access](deep-dives/02-auth-and-access.md) | Which auth method for whom — OAuth federation, M2M, U2M, PATs — and what to actually grant a platform admin, workspace admin, data engineer, ops user, and service principal. |
-| 3 | [Read/write APIs & merge targets](deep-dives/03-read-write-apis-and-merge-targets.md) | Why there's no `spark.write`, why `cloudFiles` can't be a sink, and whether a streaming target is always append-only. Runs from `spark.read` through `foreachBatch` + `MERGE` to `AUTO CDC`, soft deletes and SCD Type 1. |
+| 3 | [Read/write APIs & merge targets](deep-dives/03-read-write-apis-and-merge-targets.md) | Why there's no `spark.write`, why `cloudFiles` can't be a sink, and whether a streaming target is always append-only. The DataFrame-API half, ending at `foreachBatch` + `MERGE`. |
+| 4 | [Streaming tables](deep-dives/04-streaming-tables.md) | A streaming table is created — then what *starts* it? Why directory listing isn't a trigger, scheduling refreshes, `CREATE FLOW` / `AUTO CDC` / soft deletes, backfilling history from another path, what ad-hoc DML really does, and how to reset without losing data. |
 
 They live outside the certification folders because they're usually **cross-cutting** (the MV one touches three domains and the code), and because engine internals dilute a folder whose contract is *"what you need for N% of the exam."*
 

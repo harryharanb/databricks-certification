@@ -166,3 +166,14 @@ A partition **doesn't fit in executor memory**, so Spark **writes it to disk**. 
 - ⭐ `spark.sql.shuffle.partitions` default **200**, **`auto`** on Databricks
 - ⭐ **Driver OOM → bigger driver**, not more workers
 - ⭐ **Grayed-out stages are skipped (cached) — a good sign**
+
+---
+
+## Going deeper
+
+> 📎 **How to actually implement salting** — for a skewed join vs. a skewed
+> aggregation — and why a plain `repartition` on the key plus a random column
+> looks like salting but doesn't survive a downstream join/groupBy →
+> [`../../deep-dives/05-performance-tuning.md`](../../deep-dives/05-performance-tuning.md)
+>
+> Not required for the exam — the exam-relevant facts are all above.

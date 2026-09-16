@@ -64,12 +64,16 @@ The value of this objective isn't the theory — it's knowing which platform fea
 | **SCD Type 2** | ⭐ **New row per change**, with validity range | `AUTO CDC … STORED AS SCD TYPE 2` |
 
 ```sql
-AUTO CDC INTO dim_customer
+CREATE OR REFRESH STREAMING TABLE dim_customer;
+
+CREATE FLOW dim_customer_cdc AS AUTO CDC INTO dim_customer
 FROM stream(customer_changes)
 KEYS (customer_id)              -- the business key
 SEQUENCE BY updated_at          -- handles out-of-order events
 STORED AS SCD TYPE 2            -- adds __START_AT / __END_AT
 ```
+
+⚠️ **`AUTO CDC INTO` is never standalone** — it's always the body of `CREATE FLOW <name> AS ...`, against a target declared empty first. Full syntax detail: [`../01-python-and-testing/04-auto-cdc.md`](../01-python-and-testing/04-auto-cdc.md).
 
 ⭐ **`SEQUENCE BY` is what makes this correct under real-world conditions.** CDC feeds arrive out of order; without an explicit sequencing column, "latest" is whatever landed last, which is not the same thing.
 

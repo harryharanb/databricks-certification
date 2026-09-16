@@ -7,7 +7,8 @@
 | File | What it is |
 |---|---|
 | `a_create_connection.sql` | `CREATE CONNECTION` for Salesforce and SQL Server — **the part a bundle can't deploy** |
-| [`../../../resources/pipeline-lakeflow-connect.yml`](../../../resources/pipeline-lakeflow-connect.yml) | The pipeline resources, with `ingestion_definition` and `gateway_definition` |
+| `b_create_pipeline.py` | Gateway + ingestion pipeline via the **Databricks SDK** (`databricks-sdk`) — the imperative alternative to the YAML below. There's no SQL DDL for pipelines, and no "Spark API" for this either — creating a pipeline is a control-plane operation, not a Spark computation. |
+| [`../../../resources/pipeline-lakeflow-connect.yml`](../../../resources/pipeline-lakeflow-connect.yml) | The pipeline resources, with `ingestion_definition` and `gateway_definition` — the **declarative** path, what this project actually deploys with |
 
 ## What managed connectors do for you
 

@@ -38,11 +38,13 @@
 
 ### AUTO CDC ⭐⭐
 ```sql
-AUTO CDC INTO target FROM stream(src)
-KEYS (id) SEQUENCE BY ts
-APPLY AS DELETE WHEN op = 'DELETE'
+CREATE FLOW f AS AUTO CDC INTO target FROM stream(src)
+KEYS (id) APPLY AS DELETE WHEN op = 'DELETE'
+SEQUENCE BY ts
 STORED AS SCD TYPE 2;
 ```
+- ⚠️ **Never standalone** — always `CREATE FLOW <name> AS ...`, against an empty target
+- ⚠️ **Clause order is fixed**: `KEYS` → `APPLY AS DELETE/TRUNCATE WHEN` → `SEQUENCE BY` → `STORED AS` — reversing the last two is a parse error
 - ⭐ **`AUTO CDC`** = SQL + Python · ⭐ **`AUTO CDC FROM SNAPSHOT` = Python only**
 - **Type 1 overwrites; Type 2 versions** → **`__START_AT` / `__END_AT`**; ⭐ **`__END_AT IS NULL` = current**
 - ⭐ **`SEQUENCE BY` handles out-of-order events**; must be sortable, no NULLs

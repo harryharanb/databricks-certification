@@ -134,3 +134,15 @@ The gateway runs in **your workspace** and needs network access to the source. S
 - **Connections are Unity Catalog securable objects**
 - **SaaS connectors: 3 components, no gateway, fully serverless**; 31+ sources
 - Networking for the gateway: **VPN, ExpressRoute, Direct Connect, VPC/VNet peering, public endpoints**
+
+---
+
+## Going deeper
+
+> 📎 **The full architecture in one diagram** — source database through every
+> UC-governed component to bronze — why the destination tables are already
+> **SCD-merged rather than a raw event log**, and the bundle-schema constraints
+> that only show up on an actual deploy →
+> [`../../deep-dives/07-lakeflow-connect.md`](../../deep-dives/07-lakeflow-connect.md)
+>
+> Not required for the exam — the exam-relevant facts are all above.

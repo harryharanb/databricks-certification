@@ -328,21 +328,23 @@ print("PASS — row order ignored by default")
 # MAGIC CREATE OR REFRESH STREAMING TABLE dim_customer;
 # MAGIC
 # MAGIC -- 2. a separate flow supplies the merge semantics
+# MAGIC -- clause order is fixed by the grammar, not stylistic:
+# MAGIC -- KEYS -> APPLY AS DELETE/TRUNCATE WHEN -> SEQUENCE BY -> COLUMNS -> STORED AS
 # MAGIC CREATE FLOW customer_cdc AS AUTO CDC INTO dim_customer
 # MAGIC FROM stream(customer_changes)
 # MAGIC KEYS (customer_id)              -- the business key
-# MAGIC SEQUENCE BY updated_at          -- resolves out-of-order events
 # MAGIC APPLY AS DELETE WHEN operation = 'DELETE'
+# MAGIC SEQUENCE BY updated_at          -- resolves out-of-order events
 # MAGIC COLUMNS * EXCEPT (operation)
 # MAGIC STORED AS SCD TYPE 2;           -- adds __START_AT / __END_AT
 # MAGIC ```
 # MAGIC
-# MAGIC | Clause | Purpose |
-# MAGIC |---|---|
-# MAGIC | `KEYS` | which columns identify a unique record |
-# MAGIC | `SEQUENCE BY` | orders changes chronologically — ⚠️ must be sortable, no NULLs |
-# MAGIC | `APPLY AS DELETE WHEN` | ⭐ **omit it and deletes become upserts = soft delete** |
-# MAGIC | `STORED AS SCD TYPE 1\|2` | overwrite vs. version |
+# MAGIC | Order | Clause | Purpose |
+# MAGIC |---|---|---|
+# MAGIC | 1 | `KEYS` | which columns identify a unique record |
+# MAGIC | 2 | `APPLY AS DELETE WHEN` | ⭐ **omit it and deletes become upserts = soft delete** — ⚠️ must precede `SEQUENCE BY` |
+# MAGIC | 3 | `SEQUENCE BY` | orders changes chronologically — ⚠️ must be sortable, no NULLs |
+# MAGIC | 4 | `STORED AS SCD TYPE 1\|2` | overwrite vs. version |
 # MAGIC
 # MAGIC ⚠️⭐⭐ **You cannot stream directly from an AUTO CDC target** — downstream must
 # MAGIC read its **change feed** (§6).

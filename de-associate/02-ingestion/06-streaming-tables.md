@@ -162,3 +162,20 @@ AS SELECT * FROM STREAM read_files('gs://bucket/data',
 - ⭐ **Definition changes don't reprocess old data** → use **`REFRESH STREAMING TABLE … FULL`**
 - **`includeExistingFiles => false`** ingests only newly arrived files
 - **Streaming tables are the recommended SQL ingestion path over `COPY INTO`**
+
+---
+
+## Going deeper
+
+> 📎 **What actually *starts* a refresh** (why directory listing is not a trigger),
+> the full **`SCHEDULE` / `ALTER STREAMING TABLE`** surface, `CREATE FLOW` and
+> **`AUTO CDC`**, backfilling history from a different path with a **`ONCE` flow**,
+> what **ad-hoc `INSERT`/`COPY INTO`** can and can't do, and how to **reset a table**
+> without losing data →
+> [`../../deep-dives/04-streaming-tables.md`](../../deep-dives/04-streaming-tables.md)
+>
+> **The read/write API side** — why there's no `spark.write`, `mode()` vs
+> `outputMode()`, and why `cloudFiles` is a source and never a sink →
+> [`../../deep-dives/03-read-write-apis-and-merge-targets.md`](../../deep-dives/03-read-write-apis-and-merge-targets.md)
+>
+> Not required for the exam — the exam-relevant facts are all above.

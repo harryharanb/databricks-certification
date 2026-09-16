@@ -7,17 +7,20 @@
 > [`../de-associate/02-ingestion/`](../de-associate/02-ingestion/) and
 > [`../de-associate/notebooks/pyspark-reference.py`](../de-associate/notebooks/pyspark-reference.py).
 >
-> Sections 6–9 (**`skipChangeCommits`, `foreachBatch` + `MERGE`, `AUTO CDC`, SCD**) are
+> Sections 6–7 (**`skipChangeCommits`, `foreachBatch` + `MERGE`, SCD Type 1**) are
 > **Professional** scope — see [`../de-professional/01-python-and-testing/04-auto-cdc.md`](../de-professional/01-python-and-testing/04-auto-cdc.md).
 >
 > It lives here because the *question it answers* spans both tracks and neither folder
-> owns it. Use it as a reference; don't let sections 6–9 eat Associate study time.
+> owns it. Use it as a reference; don't let sections 6–7 eat Associate study time.
+>
+> ➡️ **The SQL/declarative half moved out** to [`04-streaming-tables.md`](04-streaming-tables.md) —
+> streaming tables, `CREATE FLOW`, `AUTO CDC`, backfills and soft deletes.
 
-**Extends:** [`../de-associate/02-ingestion/06-streaming-tables.md`](../de-associate/02-ingestion/06-streaming-tables.md) · [`../de-associate/02-ingestion/02-auto-loader.md`](../de-associate/02-ingestion/02-auto-loader.md) · [`../de-professional/01-python-and-testing/04-auto-cdc.md`](../de-professional/01-python-and-testing/04-auto-cdc.md) · related: [`01-mv-incremental-refresh.md`](01-mv-incremental-refresh.md), [`../lakehouse/src/ingestion/`](../lakehouse/src/ingestion/) (working code)
+**Extends:** [`../de-associate/02-ingestion/06-streaming-tables.md`](../de-associate/02-ingestion/06-streaming-tables.md) · [`../de-associate/02-ingestion/02-auto-loader.md`](../de-associate/02-ingestion/02-auto-loader.md) · [`../de-professional/01-python-and-testing/04-auto-cdc.md`](../de-professional/01-python-and-testing/04-auto-cdc.md) · related: [`04-streaming-tables.md`](04-streaming-tables.md) (the declarative SQL half), [`01-mv-incremental-refresh.md`](01-mv-incremental-refresh.md), [`../lakehouse/src/ingestion/`](../lakehouse/src/ingestion/) (working code)
 
 ---
 
-The question this answers: *`spark.read`, `spark.readStream`, `df.write`, `df.writeStream`, `cloudFiles`, streaming tables, `AUTO CDC` — which of these can write where, and is a streaming target always append-only?*
+The question this answers: *`spark.read`, `spark.readStream`, `df.write`, `df.writeStream`, `cloudFiles` — which of these can write where, and is a streaming target always append-only?*
 
 The short version: **append-only is a constraint on sources, never on targets.**
 
@@ -263,141 +266,26 @@ So **streaming → `MERGE` → SCD Type 1 on a business key is fully supported.*
 
 ---
 
-## 8. The SQL side: streaming tables and flows ⭐
+## 8. The SQL side moved out ➡️
 
-### `AS SELECT … FROM STREAM(…)` **is** append-only
+Everything about **streaming tables, `CREATE FLOW`, `AUTO CDC`, backfills and soft
+deletes** now lives in its own page:
 
-`STREAM()` marks the source as an incremental read, and the CTAS form creates an implicit **append flow**. No key, no matching, no update path:
+### ➡️ [`04-streaming-tables.md`](04-streaming-tables.md)
 
-```sql
-CREATE OR REFRESH STREAMING TABLE bronze_orders
-AS SELECT * FROM STREAM read_files('/Volumes/c/s/v/raw/', format => 'json');
-```
+**Why the split:** this page answers *"which API can write where"* and the answer
+divides cleanly in two. Sections 1–7 above are the **DataFrame API** half — ending
+at `foreachBatch` + `MERGE`, the general escape hatch. The **declarative SQL** half
+turned out to be a subject in its own right: not just `AUTO CDC`, but refresh
+scheduling, discovery modes, `ONCE` backfill flows, ad-hoc DML and reset semantics.
+Deep dive 4 is now the home for all streaming-table material.
 
-### `AUTO CDC INTO` supplies the merge
+The one sentence to carry across:
 
-Not reachable through the CTAS form. Declare the target **with no query**, then attach a flow:
-
-```sql
--- 1. target streaming table — note: NO query body
-CREATE OR REFRESH STREAMING TABLE dim_customer;
-
--- 2. a separate flow supplies merge semantics
-CREATE FLOW customer_cdc AS AUTO CDC INTO dim_customer
-FROM stream(customer_changes)
-KEYS (customer_id)              -- the business key
-SEQUENCE BY updated_at          -- resolves out-of-order events
-APPLY AS DELETE WHEN operation = 'DELETE'
-STORED AS SCD TYPE 1;           -- TYPE 2 adds __START_AT / __END_AT
-```
-
-This is the declarative equivalent of §7's `foreachBatch` + `MERGE`, and `SEQUENCE BY` handles the within-batch dedupe you'd otherwise hand-write.
-
-### Two constraints worth memorising ⚠️
-
-⭐ **A streaming table cannot have both an `AS SELECT` body and an `AUTO CDC` flow.** One or the other. Converting an existing append table means redeclaring it empty and attaching a flow.
-
-⭐ **`AUTO CDC` is Lakeflow-pipeline-only.** Per the docs: *"The `AUTO CDC` APIs are not supported by Apache Spark Declarative Pipelines."* Not available as ad-hoc SQL in a warehouse or notebook, and not in open-source SDP.
-
-### The three SQL shapes
-
-| Syntax | Semantics | Keys? |
-|---|---|---|
-| `CREATE STREAMING TABLE x AS SELECT … FROM STREAM(src)` | **append only** | ✗ |
-| `CREATE OR REFRESH STREAMING TABLE x;` + `CREATE FLOW … AUTO CDC INTO x` | **merge / upsert** | ✅ `KEYS` |
-| `CREATE MATERIALIZED VIEW x AS SELECT …` | full recompute | ✗ (no key concept) — see [`01-mv-incremental-refresh.md`](01-mv-incremental-refresh.md) |
-
-### Multiple append flows into one target
-
-Append flows aren't limited to one per table — the standard pattern for unioning sources or backfilling history without a full refresh:
-
-```sql
-CREATE OR REFRESH STREAMING TABLE events;
-
-CREATE FLOW eu_events AS INSERT INTO events BY NAME
-  SELECT * FROM STREAM(eu_source);
-
-CREATE FLOW us_events AS INSERT INTO events BY NAME
-  SELECT * FROM STREAM(us_source);
-```
-
-⭐ **The mental model: a streaming table is a *target*, and flows supply it.** The CTAS form is sugar for "one append flow." Swap the flow type and you get merge semantics — the table itself was never the append-only part.
-
----
-
-## 9. Transforming inside a flow, and soft deletes ⭐
-
-### Transformations go in a view, not inside `stream()`
-
-`stream()` takes a **relation** — a table or view name. The documented pattern is an intermediate view that does the derivation:
-
-```sql
--- transformation lives here
-CREATE OR REFRESH TEMPORARY STREAMING VIEW customer_changes_enriched AS
-SELECT
-  customer_id,
-  name,
-  email,
-  updated_at,
-  operation,
-  CASE WHEN operation = 'DELETE' THEN 'Y' ELSE 'N' END AS dlt_ind,
-  current_timestamp() AS ingested_at
-FROM STREAM(bronze.customer_changes);
-
-CREATE OR REFRESH STREAMING TABLE dim_customer;
-
-CREATE FLOW customer_cdc AS AUTO CDC INTO dim_customer
-FROM stream(customer_changes_enriched)
-KEYS (customer_id)
-SEQUENCE BY updated_at
-COLUMNS * EXCEPT (operation)      -- keep dlt_ind, drop the raw op code
-STORED AS SCD TYPE 1;
--- note: NO "APPLY AS DELETE WHEN" ← this is what makes it a soft delete
-```
-
-⭐ **`COLUMNS * EXCEPT (…)`** is how you shape the target so it isn't a mirror of the source.
-
-### Soft delete = omitting `APPLY AS DELETE WHEN` ⭐
-
-`APPLY AS DELETE WHEN` is **optional**. Omit it and a `DELETE` event becomes an ordinary upsert — so a derived `dlt_ind = 'Y'` updates the row in place.
-
-| Config | A delete event does |
-|---|---|
-| `APPLY AS DELETE WHEN operation = 'DELETE'` | **hard delete** — row removed |
-| *(clause omitted)* + derived flag | **soft delete** — row updated, `dlt_ind = 'Y'` |
-
-### ⚠️ The trap this walks into
-
-**Many CDC formats send `NULL` for non-key columns on a delete event** — Debezium's `after` image is null for deletes, and several other feeds behave the same way.
-
-Under SCD Type 1 an upsert writes *all* projected columns, so a null delete payload gives you:
-
-```
-customer_id = 42, name = NULL, email = NULL, dlt_ind = 'Y'   ← row kept, data destroyed
-```
-
-With `APPLY AS DELETE WHEN` this never surfaces — the row is removed rather than overwritten — which is why the problem stays hidden until production.
-
-**The fix belongs in the view**, where the transformation already is:
-
-```sql
-CREATE OR REFRESH TEMPORARY STREAMING VIEW customer_changes_enriched AS
-SELECT
-  customer_id,
-  COALESCE(after_name,  before_name)  AS name,   -- fall back to the BEFORE image
-  COALESCE(after_email, before_email) AS email,
-  updated_at,
-  CASE WHEN operation = 'DELETE' THEN 'Y' ELSE 'N' END AS dlt_ind
-FROM STREAM(bronze.customer_changes);
-```
-
-⚠️ **Check what your feed actually emits before relying on this.** If it carries no before-image, soft delete via `AUTO CDC` isn't viable — fall back to `foreachBatch` + `MERGE` with an explicit `whenMatchedUpdate(set = {"dlt_ind": "'Y'"})` that touches only the flag.
-
-### Two downstream consequences
-
-⚠️ **You cannot stream directly from an `AUTO CDC` target** — downstream consumers read its **change data feed** instead. A naive *CDC into silver → stream silver into gold* medallion design does not work.
-
-⚠️ **Soft-deleted rows remain present**, so every downstream reader must remember `WHERE dlt_ind = 'N'`. That is the real cost of soft delete — worth a filtered view over the target so the filter isn't optional.
+> ⭐ **A streaming table is a *target*; flows supply it.**
+> `CREATE STREAMING TABLE x AS SELECT … FROM STREAM(src)` is sugar for *one append
+> flow* — which is why it's append-only. Swap the flow type (`AUTO CDC INTO`) and the
+> same table takes merges. The table was never the append-only part.
 
 ---
 
@@ -413,16 +301,16 @@ FROM STREAM(bronze.customer_changes);
 - ⭐⭐ **Append-only constrains SOURCES, not TARGETS** — Delta streaming sources and Auto Loader discovery
 - ⚠️ `ignoreChanges` **re-emits rewritten files**; `skipChangeCommits` **skips them entirely** and keeps deleted rows downstream
 - ⭐ **`foreachBatch` + `MERGE` is the general escape hatch** — dedupe within the batch first or `MERGE` throws
-- ⭐ **`CREATE STREAMING TABLE … AS SELECT FROM STREAM()` is append-only; `AUTO CDC INTO` is the merge** — and a table can't have both
-- ⚠️ **`AUTO CDC` requires a Lakeflow pipeline** — not ad-hoc SQL, not open-source SDP
-- ⭐ Transform in an intermediate **view**; shape the target with **`COLUMNS * EXCEPT`**
-- ⭐ **Soft delete = omit `APPLY AS DELETE WHEN`** — but ⚠️ null delete payloads will wipe the row's columns
-- ⚠️ **`AUTO CDC` targets cannot be streamed from** — downstream reads the change data feed
+- ➡️ **The SQL equivalent** — `CREATE STREAMING TABLE`, `CREATE FLOW`, `AUTO CDC INTO`, soft deletes — is in [`04-streaming-tables.md`](04-streaming-tables.md). Same idea: ⭐ **a streaming table is a target and the *flow* is what's append-only**
 
 ---
 
 ## What could not be verified
 
-- ⚠️ **Whether `stream()` accepts an inline `SELECT` subquery** rather than a table/view name. The docs show only relation arguments and use intermediate views in every example, so this page uses the view pattern. Not confirmed either way.
-- ⚠️ **Exact behaviour when `APPLY AS DELETE WHEN` is omitted but the source contains delete events.** The docs state the clause is optional but do not specify the default. The soft-delete behaviour described here follows from upsert semantics and is **not** an explicitly documented guarantee — test it before relying on it.
-- ⚠️ **The `CREATE OR REFRESH TEMPORARY STREAMING VIEW` keyword form** was not validated against a running pipeline; older material uses `CREATE TEMPORARY STREAMING LIVE VIEW` (the `LIVE` keyword has since been dropped).
+Nothing in sections 1–7 is unverified — every claim above is either a documented
+behaviour or a directly observable API fact.
+
+➡️ The open questions that used to live here (`stream()` with an inline subquery ·
+the default when `APPLY AS DELETE WHEN` is omitted · the `TEMPORARY STREAMING VIEW`
+keyword form) moved with their sections to
+[`04-streaming-tables.md`](04-streaming-tables.md#what-could-not-be-verified).
